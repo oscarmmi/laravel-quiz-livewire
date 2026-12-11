@@ -16,6 +16,7 @@ class TakeTest extends Component
     public Test $test;
     public array $answers = [];
     public int $currentStep = 0;
+    public int $timeSpent = 0;
     public bool $isSubmitted = false;
     public int $score = 0;
 
@@ -27,6 +28,7 @@ class TakeTest extends Component
         $this->quiz = $test->quiz->load(['questions.options', 'questions.categories']);
         $this->isSubmitted = $test->isCompleted();
         $this->score = (int) $test->result;
+        $this->timeSpent = max((int) ($test->time_spent ?? 0), 0);
 
         $maxStep = max($this->quiz->questions->count() - 1, 0);
         $this->currentStep = min(max((int) $test->current_step, 0), $maxStep);
@@ -102,7 +104,21 @@ class TakeTest extends Component
         $this->answers[$questionId] = $optionId;
     }
 
-    public function setStep(int $step): void
+    public function syncTimeSpent(int $seconds): void
+    {
+        if ($this->isSubmitted) {
+            return;
+        }
+
+        $clamped = max($this->timeSpent, min($seconds, 86400 * 7));
+
+        if ($clamped !== $this->timeSpent) {
+            $this->timeSpent = $clamped;
+            $this->test->update(['time_spent' => $clamped]);
+        }
+    }
+
+    public function setStep(int $step, ?int $elapsedSeconds = null): void
     {
         if ($this->isSubmitted) {
             return;
@@ -112,13 +128,25 @@ class TakeTest extends Component
         $clamped = min(max($step, 0), $maxStep);
 
         $this->currentStep = $clamped;
-        $this->test->update(['current_step' => $clamped]);
+        $updates = ['current_step' => $clamped];
+
+        if ($elapsedSeconds !== null) {
+            $clampedTime = max($this->timeSpent, min($elapsedSeconds, 86400 * 7));
+            $this->timeSpent = $clampedTime;
+            $updates['time_spent'] = $clampedTime;
+        }
+
+        $this->test->update($updates);
     }
 
-    public function submit(): void
+    public function submit(?int $elapsedSeconds = null): void
     {
         if ($this->isSubmitted) {
             return;
+        }
+
+        if ($elapsedSeconds !== null) {
+            $this->timeSpent = max($this->timeSpent, min($elapsedSeconds, 86400 * 7));
         }
 
         // Ensure any answers bound via wire:model are persisted cleanly
@@ -160,11 +188,26 @@ class TakeTest extends Component
         $this->test->update([
             'result' => $percentageScore,
             'status' => 'completed',
+            'time_spent' => $this->timeSpent,
             'completed_at' => now(),
         ]);
 
         $this->score = $percentageScore;
         $this->isSubmitted = true;
+    }
+
+    public function getFormattedTimeSpentProperty(): string
+    {
+        $seconds = max($this->timeSpent, 0);
+        $hours = intdiv($seconds, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+        $secs = $seconds % 60;
+
+        if ($hours > 0) {
+            return sprintf('%d:%02d:%02d', $hours, $minutes, $secs);
+        }
+
+        return sprintf('%02d:%02d', $minutes, $secs);
     }
 
     public function render()

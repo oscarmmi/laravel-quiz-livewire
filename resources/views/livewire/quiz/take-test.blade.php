@@ -8,9 +8,15 @@
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface mb-2">Quiz Completed!</h2>
                 <p class="text-on-surface-variant mb-6">You have successfully finished the quiz.</p>
 
-                <div class="bg-primary-container/25 rounded-2xl p-6 max-w-sm mx-auto mb-8 border-2 border-primary/25">
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Your Score</p>
-                    <p class="text-5xl font-black text-primary mt-2 tabular-nums">{{ $score }}%</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto mb-8">
+                    <div class="bg-primary-container/25 rounded-2xl p-5 border-2 border-primary/25">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Your Score</p>
+                        <p class="text-4xl sm:text-5xl font-black text-primary mt-2 tabular-nums">{{ $score }}%</p>
+                    </div>
+                    <div class="bg-secondary-container/25 rounded-2xl p-5 border-2 border-secondary/25">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-secondary">Time Taken</p>
+                        <p class="text-4xl sm:text-5xl font-black text-secondary mt-2 tabular-nums">{{ $this->formattedTimeSpent }}</p>
+                    </div>
                 </div>
 
                 <a href="{{ route('dashboard') }}" wire:navigate
@@ -32,13 +38,72 @@
                     step: {{ $currentStep }},
                     total: {{ $quiz->questions->count() }},
                     sliding: false,
+                    elapsed: {{ $timeSpent }},
+                    lastSynced: {{ $timeSpent }},
+                    paused: false,
+                    timerId: null,
+                    onVisibilityChange: null,
+                    onPageHide: null,
                     get progress() {
                         return this.total > 0 ? ((this.step + 1) / this.total) * 100 : 0;
+                    },
+                    formatTime(totalSeconds) {
+                        const s = Math.max(0, Math.floor(totalSeconds));
+                        const hrs = Math.floor(s / 3600);
+                        const mins = Math.floor((s % 3600) / 60);
+                        const secs = s % 60;
+                        const pad = (n) => String(n).padStart(2, '0');
+                        return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+                    },
+                    flushTime() {
+                        if (this.elapsed > this.lastSynced) {
+                            this.lastSynced = this.elapsed;
+                            $wire.syncTimeSpent(this.elapsed);
+                        }
+                    },
+                    init() {
+                        this.paused = document.hidden;
+                        this.timerId = setInterval(() => {
+                            if (!this.paused) {
+                                this.elapsed++;
+                                if (this.elapsed - this.lastSynced >= 10) {
+                                    this.flushTime();
+                                }
+                            }
+                        }, 1000);
+
+                        this.onVisibilityChange = () => {
+                            if (document.hidden) {
+                                this.paused = true;
+                                this.flushTime();
+                            } else {
+                                this.paused = false;
+                            }
+                        };
+                        this.onPageHide = () => {
+                            this.paused = true;
+                            this.flushTime();
+                        };
+
+                        document.addEventListener('visibilitychange', this.onVisibilityChange);
+                        window.addEventListener('pagehide', this.onPageHide);
+                        window.addEventListener('beforeunload', this.onPageHide);
+                    },
+                    destroy() {
+                        this.paused = true;
+                        this.flushTime();
+                        if (this.timerId) clearInterval(this.timerId);
+                        if (this.onVisibilityChange) document.removeEventListener('visibilitychange', this.onVisibilityChange);
+                        if (this.onPageHide) {
+                            window.removeEventListener('pagehide', this.onPageHide);
+                            window.removeEventListener('beforeunload', this.onPageHide);
+                        }
                     },
                     goTo(target) {
                         if (target < 0 || target >= this.total || this.sliding) return;
                         this.sliding = true;
-                        $wire.setStep(target);
+                        this.lastSynced = this.elapsed;
+                        $wire.setStep(target, this.elapsed);
                         setTimeout(() => {
                             this.step = target;
                             this.sliding = false;
@@ -104,7 +169,17 @@
                                 ></div>
                             </div>
 
-                            <span class="text-xs font-extrabold text-on-surface-variant tabular-nums shrink-0" x-text="`${step + 1}/${total}`"></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border-2 border-outline-variant/25 text-on-surface font-extrabold text-xs tabular-nums transition-opacity"
+                                    :class="paused ? 'opacity-60' : ''"
+                                    title="Elapsed time (pauses automatically when you leave)"
+                                >
+                                    <span class="material-symbols-outlined text-sm text-primary" :class="paused ? '' : 'animate-pulse'">timer</span>
+                                    <span x-text="formatTime(elapsed)"></span>
+                                </span>
+                                <span class="text-xs font-extrabold text-on-surface-variant tabular-nums" x-text="`${step + 1}/${total}`"></span>
+                            </div>
                         </div>
 
                         <!-- Sliding Question Body -->
@@ -210,10 +285,10 @@
                                     @foreach($indexedOptions as $optIndex => $option)
                                         @php $letter = chr(65 + $optIndex); @endphp
                                         <label
-                                            class="w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center justify-between gap-4 transition-all duration-200 select-none cursor-pointer"
+                                            class="w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center gap-3 transition-all duration-200 select-none cursor-pointer"
                                             :class="selectedOption === {{ $option->id }}
-                                                ? 'border-secondary bg-secondary-container/30 text-secondary translate-y-0.5 shadow-[0_1px_0_0_#00628c]'
-                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-surface-container-low'"
+                                                ? 'border-secondary-dim bg-secondary text-white translate-y-0.5 shadow-[0_2px_0_0_#003852]'
+                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-secondary-container/20'"
                                         >
                                             <input
                                                 type="radio"
@@ -224,18 +299,9 @@
                                                 class="sr-only"
                                             />
                                             <span class="leading-snug">
-                                                <span class="mr-1.5" :class="selectedOption === {{ $option->id }} ? 'text-secondary' : 'text-primary'">{{ $letter }}.</span>
+                                                <span class="mr-1.5" :class="selectedOption === {{ $option->id }} ? 'text-secondary-container' : 'text-primary'">{{ $letter }}.</span>
                                                 {{ $option->text }}
                                             </span>
-                                            <span
-                                                x-show="selectedOption === {{ $option->id }}"
-                                                class="material-symbols-outlined text-secondary text-xl shrink-0"
-                                                style="font-variation-settings: 'FILL' 1;"
-                                            >radio_button_checked</span>
-                                            <span
-                                                x-show="selectedOption !== {{ $option->id }}"
-                                                class="material-symbols-outlined text-outline-variant text-xl shrink-0"
-                                            >radio_button_unchecked</span>
                                         </label>
                                     @endforeach
                                 </div>
@@ -244,10 +310,10 @@
                                     @foreach($indexedOptions as $optIndex => $option)
                                         @php $letter = chr(65 + $optIndex); @endphp
                                         <label
-                                            class="w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center justify-between gap-4 transition-all duration-200 select-none cursor-pointer"
+                                            class="w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center gap-3 transition-all duration-200 select-none cursor-pointer"
                                             :class="selectedMulti[{{ $option->id }}]
-                                                ? 'border-secondary bg-secondary-container/30 text-secondary translate-y-0.5 shadow-[0_1px_0_0_#00628c]'
-                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-surface-container-low'"
+                                                ? 'border-secondary-dim bg-secondary text-white translate-y-0.5 shadow-[0_2px_0_0_#003852]'
+                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-secondary-container/20'"
                                         >
                                             <input
                                                 type="checkbox"
@@ -257,18 +323,9 @@
                                                 class="sr-only"
                                             />
                                             <span class="leading-snug">
-                                                <span class="mr-1.5" :class="selectedMulti[{{ $option->id }}] ? 'text-secondary' : 'text-primary'">{{ $letter }}.</span>
+                                                <span class="mr-1.5" :class="selectedMulti[{{ $option->id }}] ? 'text-secondary-container' : 'text-primary'">{{ $letter }}.</span>
                                                 {{ $option->text }}
                                             </span>
-                                            <span
-                                                x-show="selectedMulti[{{ $option->id }}]"
-                                                class="material-symbols-outlined text-secondary text-xl shrink-0"
-                                                style="font-variation-settings: 'FILL' 1;"
-                                            >check_box</span>
-                                            <span
-                                                x-show="!selectedMulti[{{ $option->id }}]"
-                                                class="material-symbols-outlined text-outline-variant text-xl shrink-0"
-                                            >check_box_outline_blank</span>
                                         </label>
                                     @endforeach
                                 </div>
@@ -281,6 +338,7 @@
                 <div class="mt-6 pt-6 border-t-2 border-outline-variant/20 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <a href="{{ route('dashboard') }}" wire:navigate
+                            x-on:click="paused = true; flushTime()"
                             class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-surface-container-low border-2 border-outline-variant/30 text-on-surface-variant font-bold text-xs uppercase tracking-wider hover:bg-surface-container transition-all">
                             Save &amp; Exit
                         </a>
@@ -332,7 +390,7 @@
                             <x-secondary-button x-on:click="$dispatch('close-modal', 'confirm-submit')">
                                 Cancel
                             </x-secondary-button>
-                            <x-primary-button wire:click="submit" x-on:click="$dispatch('close-modal', 'confirm-submit')">
+                            <x-primary-button x-on:click="paused = true; $dispatch('close-modal', 'confirm-submit'); $wire.submit(elapsed)">
                                 Confirm Submit
                             </x-primary-button>
                         </div>

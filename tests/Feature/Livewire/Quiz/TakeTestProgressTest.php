@@ -124,4 +124,50 @@ class TakeTestProgressTest extends TestCase
             ->get(route('test.show', ['test' => $test->id]))
             ->assertForbidden();
     }
+
+    public function test_timer_persists_elapsed_time_on_pause_resume_and_submit(): void
+    {
+        $user = User::factory()->create();
+        $quiz = Quiz::factory()->create(['user_id' => $user->id]);
+        $q1 = Question::factory()->create(['type' => QuestionType::UniqueAnswer]);
+        $opt = Option::factory()->create(['question_id' => $q1->id, 'correct' => true]);
+        $quiz->questions()->attach($q1->id);
+
+        $test = Test::create([
+            'user_id' => $user->id,
+            'quiz_id' => $quiz->id,
+            'status' => 'in_progress',
+            'current_step' => 0,
+            'time_spent' => 0,
+            'result' => 0,
+        ]);
+
+        // Simulate user spending 45s before pausing / leaving
+        Livewire::actingAs($user)
+            ->test(TakeTest::class, ['test' => $test])
+            ->call('syncTimeSpent', 45)
+            ->assertSet('timeSpent', 45);
+
+        $this->assertDatabaseHas('tests', [
+            'id' => $test->id,
+            'time_spent' => 45,
+            'status' => 'in_progress',
+        ]);
+
+        // Re-open test: resumes at 45s, then submits at 125s (02:05)
+        Livewire::actingAs($user)
+            ->test(TakeTest::class, ['test' => $test->fresh()])
+            ->assertSet('timeSpent', 45)
+            ->call('recordAnswer', $q1->id, $opt->id, true)
+            ->call('submit', 125)
+            ->assertSet('timeSpent', 125)
+            ->assertSet('isSubmitted', true)
+            ->assertSee('02:05');
+
+        $this->assertDatabaseHas('tests', [
+            'id' => $test->id,
+            'time_spent' => 125,
+            'status' => 'completed',
+        ]);
+    }
 }

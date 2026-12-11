@@ -23,8 +23,9 @@ new class extends Component
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" wire:navigate>
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2.5 group">
+                        <x-application-logo class="block h-9 w-9 transition-transform group-hover:scale-105" />
+                        <span class="font-display font-black text-lg tracking-tight text-primary">{{ config('app.name', 'Quiz System') }}</span>
                     </a>
                 </div>
 
@@ -61,6 +62,9 @@ new class extends Component
                             <x-slot name="content">
                                 <x-dropdown-link :href="route('admin.users')" wire:navigate>
                                     {{ __('Admins') }}
+                                </x-dropdown-link>
+                                <x-dropdown-link :href="route('admin.categories')" wire:navigate>
+                                    {{ __('Categories') }}
                                 </x-dropdown-link>
                                 <x-dropdown-link :href="route('admin.questions')" wire:navigate>
                                     {{ __('Questions') }}
@@ -137,6 +141,9 @@ new class extends Component
                 <div class="mt-1 space-y-1">
                     <x-responsive-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')" class="pl-8" wire:navigate>
                         {{ __('Admins') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.categories')" :active="request()->routeIs('admin.categories')" class="pl-8" wire:navigate>
+                        {{ __('Categories') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.questions')" :active="request()->routeIs('admin.questions')" class="pl-8" wire:navigate>
                         {{ __('Questions') }}

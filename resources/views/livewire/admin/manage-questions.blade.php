@@ -12,6 +12,7 @@
         $wire.answer_explanation = '';
         $wire.more_info_link = '';
         $wire.type = '{{ \App\Enums\QuestionType::UniqueAnswer->value }}';
+        $wire.version = '';
         $wire.category_ids = [];
     },
     openEdit(question) {
@@ -23,6 +24,7 @@
         $wire.answer_explanation = question.answer_explanation;
         $wire.more_info_link = question.more_info_link;
         $wire.type = question.type;
+        $wire.version = question.version ?? '';
         $wire.category_ids = question.categories ? question.categories.map(c => c.id) : [];
     },
     openOptions(question) {
@@ -105,6 +107,11 @@
                                     <tr class="hover:bg-gray-50 transition-colors">
                                         <td class="px-6 py-4 text-sm font-medium text-gray-900">
                                             <div class="line-clamp-2">{{ $question->question_text }}</div>
+                                            @if($question->version)
+                                                <span class="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                                                    {{ $question->version }}
+                                                </span>
+                                            @endif
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
@@ -250,14 +257,22 @@
                                 <x-input-error :messages="$errors->get('category_ids')" class="mt-2" />
                             </div>
 
-                            <div>
-                                <x-input-label for="type" value="Question Type" />
-                                <select wire:model="type" id="type" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                                    @foreach(\App\Enums\QuestionType::cases() as $case)
-                                        <option value="{{ $case->value }}">{{ $case->label() }}</option>
-                                    @endforeach
-                                </select>
-                                <x-input-error :messages="$errors->get('type')" class="mt-2" />
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <x-input-label for="type" value="Question Type" />
+                                    <select wire:model="type" id="type" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                        @foreach(\App\Enums\QuestionType::cases() as $case)
+                                            <option value="{{ $case->value }}">{{ $case->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-input-error :messages="$errors->get('type')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label for="version" value="Technology Version (Optional)" />
+                                    <x-text-input wire:model="version" id="version" type="text" class="mt-1 block w-full" placeholder="e.g. PHP 8.4, Laravel 13, React 19, Node 22" />
+                                    <x-input-error :messages="$errors->get('version')" class="mt-2" />
+                                </div>
                             </div>
 
                             <div>

@@ -21,7 +21,7 @@ class TakeTest extends Component
     public function mount(Test $test)
     {
         $this->test = $test;
-        $this->quiz = $test->quiz->load('questions.options');
+        $this->quiz = $test->quiz->load(['questions.options', 'questions.categories']);
         
         if (Answer::where('test_id', $this->test->id)->exists()) {
             $this->isSubmitted = true;

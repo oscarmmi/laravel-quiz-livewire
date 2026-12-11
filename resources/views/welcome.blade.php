@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'Kinetic Lab') }}</title>
+        <title>{{ config('app.name', 'Quiz System') }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +17,10 @@
     <body class="overflow-x-hidden">
         <header class="fixed top-0 w-full z-50 bg-[#f8f6f5]/80 backdrop-blur-md border-b-4 border-outline-variant/20">
             <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Kinetic Lab') }}</span>
-                </div>
+                <a href="{{ url('/') }}" class="flex items-center gap-3 group">
+                    <x-application-logo class="h-10 w-10 transition-transform group-hover:scale-105" />
+                    <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
+                </a>
                 @if (Route::has('login'))
                     <livewire:welcome.navigation />
                 @endif
@@ -330,8 +332,11 @@
         <footer class="bg-surface-container-low border-t-4 border-outline-variant/10 py-12 px-6">
             <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
                 <div class="flex flex-col items-center md:items-start gap-4">
-                    <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Kinetic Lab') }}</span>
-                    <p class="text-sm text-on-surface-variant">{{ date('Y') }} {{ config('app.name', 'Kinetic Lab') }}. All rights reserved.</p>
+                    <a href="{{ url('/') }}" class="flex items-center gap-2.5">
+                        <x-application-logo class="h-8 w-8" />
+                        <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
+                    </a>
+                    <p class="text-sm text-on-surface-variant">{{ date('Y') }} {{ config('app.name', 'Quiz System') }}. All rights reserved.</p>
                 </div>
                 <div class="flex gap-8">
                     <a class="text-sm font-bold text-on-surface-variant hover:text-primary transition-colors" href="#">Terms</a>

@@ -25,15 +25,24 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div class="w-full max-w-md">
-    <!-- Mascot Entrance -->
+    <!-- Back Navigation -->
+    <div class="mb-4">
+        <a href="{{ url('/') }}" wire:navigate
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container-lowest border-2 border-outline-variant/30 text-sm font-bold text-on-surface-variant hover:text-primary hover:border-primary/40 tactile-card transition-all group">
+            <span class="material-symbols-outlined text-[18px] transition-transform group-hover:-translate-x-0.5">arrow_back</span>
+            Back
+        </a>
+    </div>
+
+    <!-- Brand Logo Entrance -->
     <div class="flex flex-col items-center mb-8 relative">
-        <div class="w-32 h-32 mb-4 drop-shadow-xl animate-bounce transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+        <a href="{{ url('/') }}" wire:navigate
+            class="w-24 h-24 mb-4 drop-shadow-xl animate-bounce transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
             style="animation-duration: 3s;"
             x-on:mouseenter="$el.style.animationPlayState = 'paused'; $el.style.transform = 'scale(1.1) rotate(5deg)';"
             x-on:mouseleave="$el.style.animationPlayState = 'running'; $el.style.transform = 'scale(1) rotate(0deg)';">
-            <img alt="Kinetic Lab Mascot" class="w-full h-full object-contain"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz8FplEuBWoNH5ngoaXi6p5AI4ipkp3h0QfvFWFK7W92VvQqAm6hV3ct5HIz0ee0OG1q9H5SaFkR_C8Ob0l6OQ4Lw4L2R5YfHlllKfs5vf9WszhW0T58ennbyCAhGDOgR1IAzxi04GrHDf92K4sbfPJ2QQZsVP6_z50OnEPov80hK48sXRGcibx9csb5IFOn18lSnuba9JxRlapGA3kaNyU18-XPtEQCSXYATWLY_vi_VB38lAav0wIHCNFcIY4FtqiGbmzz1wTg" />
-        </div>
+            <x-application-logo class="w-full h-full" />
+        </a>
         <div class="bg-surface-container-lowest tactile-card rounded-lg px-6 py-3 relative">
             <h1 class="font-display font-extrabold text-xl tracking-tight text-primary">Welcome Back!</h1>
             <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-surface-container-lowest rotate-45 border-l border-t border-outline-variant/20">
@@ -41,8 +50,13 @@ new #[Layout('layouts.guest')] class extends Component
         </div>
     </div>
 
-    <!-- Session Status -->
+    <!-- Session Status & Social Auth Errors -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if ($errors->has('email'))
+        <div class="mb-4 rounded-lg border-2 border-error/25 bg-error-container/15 px-4 py-3 text-sm font-semibold text-error">
+            {{ $errors->first('email') }}
+        </div>
+    @endif
 
     <!-- Login Card -->
     <section class="bg-surface-container-lowest rounded-lg p-8 tactile-card border-2 border-outline-variant/10">
@@ -111,24 +125,17 @@ new #[Layout('layouts.guest')] class extends Component
                 <div class="h-[2px] flex-1 bg-outline-variant/20"></div>
             </div>
 
-            <!-- Social Logins -->
-            <div class="space-y-3">
+            <!-- Social Login (Google) -->
+            <div>
                 <a href="{{ route('social.redirect', 'google') }}"
-                    class="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-outline-variant/40 bg-surface hover:bg-surface-container-high tactile-card active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(174,173,172,0.4)] transition-all font-bold text-on-surface-variant">
-                    <img alt="Google" class="w-5 h-5"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCF0PHd7THvtVNcC5dOhWcHBP_XZ-BvtJRX4UpFpBhWdGMqocoW70tp0BRuyC8TeVYUfv8KjTEq-ZbIsIlkLNwbGFTRV05y2oCAP6TBPsWE57cSLjieyGPX3UiRPmrYBj6P5tdW3NVPl6w948ZEbyqG7lhtZSNX6kUrnUkRx2qX8MZDNVRnevItnjpaZ6fIjXg5bM5jTN2dx1S2FXvDovxpWzN1qJr1_YRTWRvZ4py1Z3JH208VKIYBmvQ3ZhUIqSjdtI4Jex98RQ" />
-                    GOOGLE
-                </a>
-                <a href="{{ route('social.redirect', 'github') }}"
-                    class="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-outline-variant/40 bg-surface hover:bg-surface-container-high tactile-card active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(174,173,172,0.4)] transition-all font-bold text-on-surface-variant">
-                    <img alt="GitHub" class="w-5 h-5"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4-1yW62gVIRp5gNcArTn7nuhddmh2nxFxEhObw42DZTDiUehDMj7cvU5Rx7xnENbfxUgNkKttVTDc0G9dRAUECQenBAAxc7F8ZIAlOrG8ps670YxRGSP3OHXPFXJwVDX_8yn_mZis0EreZ5nqvoDpPhG7QxH1PJn_iWnzSHtrSh5CPxrlxyPOlpQmsTaxAxJBMGi76zijyPk1xL-2txXyVCew_ejLE_WnvzKwFq07vwlghrJsPxX68oRMtq4DESEOfUnb1lqXjg" />
-                    GITHUB
-                </a>
-                <a href="{{ route('social.redirect', 'facebook') }}"
-                    class="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-outline-variant/40 bg-surface hover:bg-surface-container-high tactile-card active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(174,173,172,0.4)] transition-all font-bold text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[20px]">person</span>
-                    FACEBOOK
+                    class="flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl border-2 border-outline-variant/40 bg-surface hover:bg-surface-container-high tactile-card active:translate-y-[2px] active:shadow-[0_2px_0_0_rgba(174,173,172,0.4)] transition-all font-bold text-on-surface-variant">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.45 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.25 14.27a7.2 7.2 0 0 1 0-4.54v-3.1H1.25a12 12 0 0 0 0 10.74l4-3.1Z"/>
+                        <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.25 6.63l4 3.1c.95-2.85 3.61-4.97 6.75-4.97Z"/>
+                    </svg>
+                    CONTINUE WITH GOOGLE
                 </a>
             </div>
         </form>

@@ -17,6 +17,7 @@ class Question extends Model
         'answer_explanation',
         'more_info_link',
         'type',
+        'version',
     ];
 
     protected $casts = [

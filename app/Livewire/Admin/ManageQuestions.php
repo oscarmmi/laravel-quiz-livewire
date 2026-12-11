@@ -22,6 +22,7 @@ class ManageQuestions extends Component
     public $answer_explanation = '';
     public $more_info_link = '';
     public $type = 'unique-answer';
+    public $version = '';
     public $category_ids = [];
 
     public function mount()
@@ -31,7 +32,7 @@ class ManageQuestions extends Component
 
     public function resetForm()
     {
-        $this->reset(['questionId', 'question_text', 'code_snippet', 'answer_explanation', 'more_info_link', 'type', 'category_ids']);
+        $this->reset(['questionId', 'question_text', 'code_snippet', 'answer_explanation', 'more_info_link', 'type', 'version', 'category_ids']);
         $this->resetValidation();
     }
 
@@ -43,6 +44,7 @@ class ManageQuestions extends Component
             'answer_explanation' => 'nullable|string',
             'more_info_link' => 'nullable|url',
             'type' => 'required|in:single-line,multi-line,unique-answer,multi-answer',
+            'version' => 'nullable|string|max:100',
             'category_ids' => 'required|array|min:1',
         ]);
 
@@ -54,6 +56,7 @@ class ManageQuestions extends Component
                 'answer_explanation' => $this->answer_explanation,
                 'more_info_link' => $this->more_info_link,
                 'type' => $this->type,
+                'version' => filled($this->version) ? trim($this->version) : null,
             ]
         );
 
@@ -119,7 +122,10 @@ class ManageQuestions extends Component
         $questions = Question::query()
             ->with(['categories', 'options'])
             ->when($this->search, function ($query) {
-                $query->where('question_text', 'like', '%' . $this->search . '%');
+                $query->where(function ($q) {
+                    $q->where('question_text', 'like', '%' . $this->search . '%')
+                      ->orWhere('version', 'like', '%' . $this->search . '%');
+                });
             })
             ->latest()
             ->paginate(10);

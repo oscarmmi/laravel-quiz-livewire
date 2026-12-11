@@ -24,6 +24,10 @@ Route::get('admin/users', \App\Livewire\Admin\ManageAdmins::class)
     ->middleware(['auth'])
     ->name('admin.users');
 
+Route::get('admin/categories', \App\Livewire\Admin\ManageCategories::class)
+    ->middleware(['auth'])
+    ->name('admin.categories');
+
 Route::get('admin/questions', \App\Livewire\Admin\ManageQuestions::class)
     ->middleware(['auth'])
     ->name('admin.questions');

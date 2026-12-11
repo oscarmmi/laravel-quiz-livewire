@@ -16,6 +16,7 @@ class HomeController extends Controller
         $quizzes = Quiz::availableFor()
             ->has('questions')
             ->withCount('questions')
+            ->latest()
             ->get();
             
         return view('dashboard', compact('quizzes'));

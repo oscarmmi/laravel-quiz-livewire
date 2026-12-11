@@ -7,6 +7,11 @@
 
 <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @if (session('status'))
+                <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            @endif
 
             <!-- Custom Test Creator Card -->
             <div class="bg-gradient-to-r from-emerald-500 to-teal-600 overflow-hidden shadow-sm sm:rounded-lg mb-8 border-2 border-emerald-300">
@@ -57,7 +62,7 @@
                             <p class="text-gray-600 text-sm line-clamp-3">{{ $quiz->description }}</p>
                         </div>
                         <div class="px-6 py-4 bg-gray-50 mt-auto flex justify-end">
-                            <livewire:take-quiz-button :quiz-id="$quiz->id" />
+                            <livewire:take-quiz-button :quiz-id="$quiz->id" :key="'take-quiz-'.$quiz->id" />
                         </div>
                     </div>
                 @empty

@@ -29,9 +29,9 @@ class CustomTestCreator extends Component
     public array $selectedCategories = [];
 
     /**
-     * The exact number of questions the final test must contain.
+     * Optional maximum number of random questions to include (null = all questions).
      */
-    public int $totalQuestions = 10;
+    public ?int $totalQuestions = null;
 
     /**
      * Flag to track if form has been submitted.
@@ -82,7 +82,7 @@ class CustomTestCreator extends Component
             'selectedCategories.*' => ['integer', 'exists:categories,id'],
             'selectedQuizzes' => ['required_if:sourceType,quizzes', 'array'],
             'selectedQuizzes.*' => ['integer', 'exists:quizzes,id'],
-            'totalQuestions' => ['required', 'integer', 'min:1', 'max:1000'],
+            'totalQuestions' => ['nullable', 'integer', 'min:1', 'max:1000'],
         ];
     }
 
@@ -141,29 +141,74 @@ class CustomTestCreator extends Component
             return;
         }
 
-        $baseQuota = (int) floor($this->totalQuestions / $sourceCount);
-        $remainder = $this->totalQuestions % $sourceCount;
-
-        $quotas = [];
-        for ($i = 0; $i < $sourceCount; $i++) {
-            $quotas[$selectedSources[$i]] = $baseQuota + ($i < $remainder ? 1 : 0);
-        }
-
-        $adjustedQuotas = $this->handleShortfall($quotas);
+        // Build a clear title based on selected sources
+        $sourceNames = $this->sourceType === 'categories'
+            ? Category::whereIn('id', $selectedSources)->orderBy('name')->pluck('name')->all()
+            : Quiz::whereIn('id', $selectedSources)->orderBy('title')->pluck('title')->all();
+        $titlePrefix = !empty($sourceNames)
+            ? \Illuminate\Support\Str::limit(implode(', ', $sourceNames), 60)
+            : 'Custom Practice Test';
 
         // Auto-generate the destination quiz
         $targetQuiz = Quiz::create([
-            'title' => 'Custom Practice Test - ' . now()->format('M j, Y g:i A'),
-            'slug' => \Illuminate\Support\Str::slug('custom-test-' . auth()->id() . '-' . now()->timestamp),
-            'description' => 'A custom practice test generated automatically.',
+            'title' => $titlePrefix . ' - ' . now()->format('M j, g:i A'),
+            'slug' => \Illuminate\Support\Str::slug('custom-test-' . auth()->id() . '-' . now()->timestamp . '-' . \Illuminate\Support\Str::random(4)),
+            'description' => $this->totalQuestions
+                ? "Custom practice test (up to {$this->totalQuestions} random questions)."
+                : 'Custom practice test including all questions from the selected topics.',
             'published' => true,
             'public' => false,
             'user_id' => auth()->id(),
         ]);
 
-        $this->distributeQuestions($adjustedQuotas, $targetQuiz);
+        if ($this->totalQuestions === null) {
+            $this->attachAllQuestions($selectedSources, $targetQuiz);
+        } else {
+            $baseQuota = (int) floor($this->totalQuestions / $sourceCount);
+            $remainder = $this->totalQuestions % $sourceCount;
+
+            $quotas = [];
+            for ($i = 0; $i < $sourceCount; $i++) {
+                $quotas[$selectedSources[$i]] = $baseQuota + ($i < $remainder ? 1 : 0);
+            }
+
+            $adjustedQuotas = $this->handleShortfall($quotas);
+            $this->distributeQuestions($adjustedQuotas, $targetQuiz);
+        }
 
         $this->isSubmitted = true;
+
+        session()->flash('status', "Custom test created with {$this->actualTotalQuestions} questions.");
+
+        $this->redirect(route('dashboard', absolute: false), navigate: true);
+    }
+
+    /**
+     * Attach all unique questions from the selected sources in random order.
+     *
+     * @param array<int, int> $selectedSources
+     */
+    protected function attachAllQuestions(array $selectedSources, Quiz $targetQuiz): void
+    {
+        $query = Question::query();
+
+        if ($this->sourceType === 'categories') {
+            $query->whereHas('categories', function ($q) use ($selectedSources) {
+                $q->whereIn('categories.id', $selectedSources);
+            });
+        } else {
+            $query->whereHas('quizzes', function ($q) use ($selectedSources) {
+                $q->whereIn('quizzes.id', $selectedSources);
+            });
+        }
+
+        $questionIds = $query->inRandomOrder()->pluck('id')->unique()->values()->all();
+
+        $targetQuiz->questions()->sync($questionIds);
+        $this->actualTotalQuestions = count($questionIds);
+        $this->distributionSummary = [];
+
+        $this->dispatch('close');
     }
 
     /**
@@ -308,7 +353,9 @@ class CustomTestCreator extends Component
          * Sync the collected questions to the quiz
          * This replaces any existing questions with the new selection
          */
-        $targetQuiz->questions()->sync($allQuestionIds);
+        $uniqueQuestionIds = array_values(array_unique($allQuestionIds));
+        $targetQuiz->questions()->sync($uniqueQuestionIds);
+        $this->actualTotalQuestions = count($uniqueQuestionIds);
 
         $this->dispatch('close');
     }
@@ -323,7 +370,7 @@ class CustomTestCreator extends Component
         $this->selectedCategories = [];
         $this->selectedQuizzes = [];
         $this->sourceType = 'categories';
-        $this->totalQuestions = 10;
+        $this->totalQuestions = null;
         $this->isSubmitted = false;
         $this->distributionSummary = [];
         $this->actualTotalQuestions = 0;

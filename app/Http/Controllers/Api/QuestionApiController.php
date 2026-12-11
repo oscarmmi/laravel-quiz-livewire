@@ -104,6 +104,34 @@ class QuestionApiController extends Controller
         ], 201);
     }
 
+    public function update(Request $request, Question $question): JsonResponse
+    {
+        $validated = $request->validate([
+            'question_text' => ['sometimes', 'required', 'string'],
+            'type' => ['sometimes', 'string', Rule::in(self::ALLOWED_TYPES)],
+            'version' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'code_snippet' => ['sometimes', 'nullable', 'string'],
+            'answer_explanation' => ['sometimes', 'nullable', 'string'],
+            'more_info_link' => ['sometimes', 'nullable', 'url'],
+        ]);
+
+        if (array_key_exists('question_text', $validated)) {
+            $validated['question_text'] = trim($validated['question_text']);
+        }
+
+        if (array_key_exists('version', $validated)) {
+            $validated['version'] = isset($validated['version']) && trim((string) $validated['version']) !== ''
+                ? trim((string) $validated['version'])
+                : null;
+        }
+
+        $question->update($validated);
+
+        return response()->json([
+            'data' => $question->fresh()->load(['categories:id,name', 'options:id,question_id,text,correct']),
+        ]);
+    }
+
     private function singleQuestionRules(): array
     {
         return [

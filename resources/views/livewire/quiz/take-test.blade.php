@@ -75,40 +75,8 @@
                                         </div>
                                     @endif
 
-                                    @if($question->type === \App\Enums\QuestionType::SingleLine)
-                                        <x-text-input wire:model="answers.{{ $question->id }}" type="text" class="w-full mt-2" placeholder="Type your answer here..." />
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiLine)
-                                        <textarea wire:model="answers.{{ $question->id }}" class="mt-2 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4" placeholder="Type your detailed answer here..."></textarea>
-                                    @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($indexedOptions as $optIndex => $option)
-                                                @php $letter = chr(65 + $optIndex); @endphp
-                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="radio" wire:model="answers.{{ $question->id }}" name="question_{{ $question->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
-                                                    <span class="ml-3">
-                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
-                                                        {{ $option->text }}
-                                                    </span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($indexedOptions as $optIndex => $option)
-                                                @php $letter = chr(65 + $optIndex); @endphp
-                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="checkbox" wire:model="answers.{{ $question->id }}.{{ $option->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500 rounded border-gray-300">
-                                                    <span class="ml-3">
-                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
-                                                        {{ $option->text }}
-                                                    </span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    @endif
-
                                     @if($question->answer_explanation || $correctOptions->isNotEmpty())
-                                        <div class="mt-6 border border-indigo-200 rounded-lg overflow-hidden" x-data="{ open: false }">
+                                        <div class="mb-6 border border-indigo-200 rounded-lg overflow-hidden" x-data="{ open: false }">
                                             <button type="button" x-on:click="open = !open"
                                                 class="w-full flex items-center justify-between p-4 bg-indigo-50 hover:bg-indigo-100 transition-colors text-indigo-800 text-sm uppercase tracking-wide font-bold">
                                                 <span class="flex items-center">
@@ -159,6 +127,38 @@
                                                     </div>
                                                 @endif
                                             </div>
+                                        </div>
+                                    @endif
+
+                                    @if($question->type === \App\Enums\QuestionType::SingleLine)
+                                        <x-text-input wire:model="answers.{{ $question->id }}" type="text" class="w-full mt-2" placeholder="Type your answer here..." />
+                                    @elseif($question->type === \App\Enums\QuestionType::MultiLine)
+                                        <textarea wire:model="answers.{{ $question->id }}" class="mt-2 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4" placeholder="Type your detailed answer here..."></textarea>
+                                    @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                            @foreach($indexedOptions as $optIndex => $option)
+                                                @php $letter = chr(65 + $optIndex); @endphp
+                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                                    <input type="radio" wire:model="answers.{{ $question->id }}" name="question_{{ $question->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="ml-3">
+                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
+                                                        {{ $option->text }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                            @foreach($indexedOptions as $optIndex => $option)
+                                                @php $letter = chr(65 + $optIndex); @endphp
+                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                                    <input type="checkbox" wire:model="answers.{{ $question->id }}.{{ $option->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500 rounded border-gray-300">
+                                                    <span class="ml-3">
+                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
+                                                        {{ $option->text }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
                                         </div>
                                     @endif
                                 </div>

@@ -117,4 +117,31 @@ class QuizApiTest extends TestCase
             ->assertJsonPath('created_count', 0)
             ->assertJsonPath('skipped_count', 2);
     }
+
+    public function test_can_update_existing_question_metadata(): void
+    {
+        $createResponse = $this->withToken($this->token)
+            ->postJson('/api/questions', [
+                'question_text' => 'What does Object.freeze() do in JavaScript?',
+                'version' => 'ES2024',
+                'answer_explanation' => 'Initial explanation.',
+                'categories' => ['JavaScript'],
+                'options' => [
+                    ['text' => 'Prevents adding, removing, or modifying properties', 'correct' => true],
+                    ['text' => 'Deeply clones the object', 'correct' => false],
+                ],
+            ])
+            ->assertCreated();
+
+        $questionId = $createResponse->json('data.id');
+
+        $this->withToken($this->token)
+            ->patchJson("/api/questions/{$questionId}", [
+                'answer_explanation' => 'Object.freeze() makes an object shallowly immutable.',
+                'more_info_link' => 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.answer_explanation', 'Object.freeze() makes an object shallowly immutable.')
+            ->assertJsonPath('data.more_info_link', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze');
+    }
 }

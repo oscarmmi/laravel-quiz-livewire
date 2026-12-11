@@ -53,9 +53,61 @@
                                         </div>
                                     @endif
 
+                                    @php
+                                        $indexedOptions = $question->options
+                                            ->sortBy(fn ($opt) => crc32($test->id . '-' . $question->id . '-' . $opt->id))
+                                            ->values();
+                                        $correctOptions = $indexedOptions
+                                            ->map(fn ($opt, $idx) => [
+                                                'letter' => chr(65 + $idx),
+                                                'text' => $opt->text,
+                                                'correct' => (bool) $opt->correct,
+                                            ])
+                                            ->filter(fn ($item) => $item['correct'])
+                                            ->values();
+                                    @endphp
+
                                     <h3 class="text-lg font-semibold mb-3">{{ $question->question_text }}</h3>
-                                    
-                                    @if($question->answer_explanation)
+
+                                    @if($question->code_snippet)
+                                        <div class="mb-4 rounded-lg overflow-hidden">
+                                            <pre class="!p-4 overflow-x-auto text-sm"><code>{{ $question->code_snippet }}</code></pre>
+                                        </div>
+                                    @endif
+
+                                    @if($question->type === \App\Enums\QuestionType::SingleLine)
+                                        <x-text-input wire:model="answers.{{ $question->id }}" type="text" class="w-full mt-2" placeholder="Type your answer here..." />
+                                    @elseif($question->type === \App\Enums\QuestionType::MultiLine)
+                                        <textarea wire:model="answers.{{ $question->id }}" class="mt-2 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4" placeholder="Type your detailed answer here..."></textarea>
+                                    @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                            @foreach($indexedOptions as $optIndex => $option)
+                                                @php $letter = chr(65 + $optIndex); @endphp
+                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                                    <input type="radio" wire:model="answers.{{ $question->id }}" name="question_{{ $question->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="ml-3">
+                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
+                                                        {{ $option->text }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                            @foreach($indexedOptions as $optIndex => $option)
+                                                @php $letter = chr(65 + $optIndex); @endphp
+                                                <label class="flex items-start p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                                    <input type="checkbox" wire:model="answers.{{ $question->id }}.{{ $option->id }}" value="{{ $option->id }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500 rounded border-gray-300">
+                                                    <span class="ml-3">
+                                                        <span class="font-bold text-indigo-700 mr-1">{{ $letter }}.</span>
+                                                        {{ $option->text }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    @if($question->answer_explanation || $correctOptions->isNotEmpty())
                                         <div class="mt-6 border border-indigo-200 rounded-lg overflow-hidden" x-data="{ open: false }">
                                             <button type="button" x-on:click="open = !open"
                                                 class="w-full flex items-center justify-between p-4 bg-indigo-50 hover:bg-indigo-100 transition-colors text-indigo-800 text-sm uppercase tracking-wide font-bold">
@@ -75,39 +127,38 @@
                                                 x-transition:leave="transition ease-in duration-150"
                                                 x-transition:leave-start="opacity-100"
                                                 x-transition:leave-end="opacity-0"
-                                                class="p-4 text-indigo-800 text-sm border-t border-indigo-200">
-                                                {{ $question->answer_explanation }}
+                                                class="p-4 text-indigo-900 text-sm border-t border-indigo-200 space-y-3 bg-white">
+                                                @if($question->answer_explanation)
+                                                    <p class="leading-relaxed">{{ $question->answer_explanation }}</p>
+                                                @endif
+
+                                                @if($correctOptions->isNotEmpty())
+                                                    <div class="rounded-md bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-emerald-900">
+                                                        <p class="text-xs font-bold uppercase tracking-wide text-emerald-700 mb-1">
+                                                            {{ $correctOptions->count() > 1 ? 'Correct Answers' : 'Correct Answer' }}
+                                                        </p>
+                                                        <ul class="space-y-1">
+                                                            @foreach($correctOptions as $correct)
+                                                                <li class="text-sm font-medium">
+                                                                    <span class="font-bold">{{ $correct['letter'] }}.</span> {{ $correct['text'] }}
+                                                                </li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </div>
+                                                @endif
+
+                                                @if($question->more_info_link)
+                                                    <div class="pt-1">
+                                                        <a href="{{ $question->more_info_link }}" target="_blank" rel="noopener noreferrer"
+                                                            class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                                                            Official documentation
+                                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                            </svg>
+                                                        </a>
+                                                    </div>
+                                                @endif
                                             </div>
-                                        </div>
-                                    @endif
-
-                                    @if($question->code_snippet)
-                                        <div class="mb-4 rounded-lg overflow-hidden">
-                                            <pre class="!p-4 overflow-x-auto text-sm"><code>{{ $question->code_snippet }}</code></pre>
-                                        </div>
-                                    @endif
-
-                                    @if($question->type === \App\Enums\QuestionType::SingleLine)
-                                        <x-text-input wire:model="answers.{{ $question->id }}" type="text" class="w-full mt-2" placeholder="Type your answer here..." />
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiLine)
-                                        <textarea wire:model="answers.{{ $question->id }}" class="mt-2 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4" placeholder="Type your detailed answer here..."></textarea>
-                                    @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($question->options as $option)
-                                                <label class="flex items-center p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="radio" wire:model="answers.{{ $question->id }}" name="question_{{ $question->id }}" value="{{ $option->id }}" class="text-indigo-600 focus:ring-indigo-500">
-                                                    <span class="ml-3">{{ $option->text }}</span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($question->options as $option)
-                                                <label class="flex items-center p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="checkbox" wire:model="answers.{{ $question->id }}.{{ $option->id }}" value="{{ $option->id }}" class="text-indigo-600 focus:ring-indigo-500 rounded border-gray-300">
-                                                    <span class="ml-3">{{ $option->text }}</span>
-                                                </label>
-                                            @endforeach
                                         </div>
                                     @endif
                                 </div>

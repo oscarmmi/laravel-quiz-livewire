@@ -61,8 +61,13 @@
                             <h4 class="text-lg font-bold text-gray-900 mb-2">{{ $quiz->title }}</h4>
                             <p class="text-gray-600 text-sm line-clamp-3">{{ $quiz->description }}</p>
                         </div>
-                        <div class="px-6 py-4 bg-gray-50 mt-auto flex justify-end">
-                            <livewire:take-quiz-button :quiz-id="$quiz->id" :key="'take-quiz-'.$quiz->id" />
+                        <div class="px-6 py-4 bg-gray-50 mt-auto flex items-center justify-between gap-2">
+                            <livewire:take-quiz-button
+                                :quiz-id="$quiz->id"
+                                :questions-count="$quiz->questions_count"
+                                :existing-test="$quiz->tests->first()"
+                                :key="'take-quiz-'.$quiz->id"
+                            />
                         </div>
                     </div>
                 @empty

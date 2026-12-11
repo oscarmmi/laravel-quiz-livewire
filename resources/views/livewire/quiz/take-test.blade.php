@@ -29,7 +29,7 @@
 
             <div
                 x-data="{
-                    step: 0,
+                    step: {{ $currentStep }},
                     total: {{ $quiz->questions->count() }},
                     sliding: false,
                     get progress() {
@@ -38,6 +38,7 @@
                     goTo(target) {
                         if (target < 0 || target >= this.total || this.sliding) return;
                         this.sliding = true;
+                        $wire.setStep(target);
                         setTimeout(() => {
                             this.step = target;
                             this.sliding = false;
@@ -61,10 +62,19 @@
                             ->values();
                     @endphp
 
+                    @php
+                        $savedSingle = isset($answers[$question->id]) && !is_array($answers[$question->id])
+                            ? (int) $answers[$question->id]
+                            : null;
+                        $savedMulti = isset($answers[$question->id]) && is_array($answers[$question->id])
+                            ? $answers[$question->id]
+                            : (object) [];
+                    @endphp
+
                     <div
                         x-show="step === {{ $index }}"
                         x-cloak
-                        x-data="{ selectedOption: null, selectedMulti: {} }"
+                        x-data="{ selectedOption: @js($savedSingle), selectedMulti: @js($savedMulti) }"
                     >
                         <!-- Header: Category Pills + Progress Bar + Counter -->
                         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 mb-6">
@@ -208,7 +218,7 @@
                                             <input
                                                 type="radio"
                                                 wire:model="answers.{{ $question->id }}"
-                                                x-on:change="selectedOption = {{ $option->id }}"
+                                                x-on:change="selectedOption = {{ $option->id }}; $wire.recordAnswer({{ $question->id }}, {{ $option->id }}, true)"
                                                 name="question_{{ $question->id }}"
                                                 value="{{ $option->id }}"
                                                 class="sr-only"
@@ -242,7 +252,7 @@
                                             <input
                                                 type="checkbox"
                                                 wire:model="answers.{{ $question->id }}.{{ $option->id }}"
-                                                x-on:change="selectedMulti[{{ $option->id }}] = $event.target.checked"
+                                                x-on:change="selectedMulti[{{ $option->id }}] = $event.target.checked; $wire.recordAnswer({{ $question->id }}, {{ $option->id }}, $event.target.checked)"
                                                 value="{{ $option->id }}"
                                                 class="sr-only"
                                             />
@@ -272,7 +282,7 @@
                     <div class="flex items-center gap-3">
                         <a href="{{ route('dashboard') }}" wire:navigate
                             class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-surface-container-low border-2 border-outline-variant/30 text-on-surface-variant font-bold text-xs uppercase tracking-wider hover:bg-surface-container transition-all">
-                            Cancel
+                            Save &amp; Exit
                         </a>
                         <button
                             type="button"

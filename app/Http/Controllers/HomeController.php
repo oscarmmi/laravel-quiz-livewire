@@ -16,9 +16,14 @@ class HomeController extends Controller
         $quizzes = Quiz::availableFor()
             ->has('questions')
             ->withCount('questions')
+            ->with([
+                'tests' => fn ($query) => $query
+                    ->where('user_id', auth()->id())
+                    ->latest('id'),
+            ])
             ->latest()
             ->get();
-            
+
         return view('dashboard', compact('quizzes'));
     }
 }

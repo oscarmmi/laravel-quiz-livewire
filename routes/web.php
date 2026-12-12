@@ -19,6 +19,10 @@ Route::get('test/{test}', \App\Livewire\Quiz\TakeTest::class)
     ->middleware(['auth'])
     ->name('test.show');
 
+Route::get('practice/{quiz:id}', \App\Livewire\Quiz\TakeTest::class)
+    ->middleware(['auth'])
+    ->name('quiz.practice');
+
 
 Route::get('admin/users', \App\Livewire\Admin\ManageAdmins::class)
     ->middleware(['auth'])

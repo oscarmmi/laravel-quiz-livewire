@@ -19,7 +19,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-mesh font-body text-on-surface min-h-screen flex flex-col items-center justify-center p-4 antialiased">
+    <body class="bg-mesh font-body text-on-surface min-h-dvh flex flex-col items-center justify-center px-4 py-3 sm:p-4 antialiased">
         {{ $slot }}
 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

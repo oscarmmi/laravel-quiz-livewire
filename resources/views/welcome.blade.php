@@ -16,10 +16,10 @@
     </head>
     <body class="overflow-x-hidden">
         <header class="fixed top-0 w-full z-50 bg-[#f8f6f5]/80 backdrop-blur-md border-b-4 border-outline-variant/20">
-            <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
-                <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                    <x-application-logo class="h-10 w-10 transition-transform group-hover:scale-105" />
-                    <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
+            <div class="flex justify-between items-center gap-2 px-3 py-2 sm:px-6 sm:py-4 max-w-7xl mx-auto">
+                <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2 sm:gap-3 group">
+                    <x-application-logo class="size-7 shrink-0 sm:size-10 transition-transform group-hover:scale-105" />
+                    <span class="text-sm sm:text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
                 </a>
                 @if (Route::has('login'))
                     <livewire:welcome.navigation />
@@ -27,22 +27,22 @@
             </div>
         </header>
 
-        <main class="pt-24">
-            <section class="relative overflow-hidden px-6 py-16 lg:py-24 max-w-7xl mx-auto">
-                <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <main class="pt-16 sm:pt-24">
+            <section class="relative overflow-hidden px-4 py-8 sm:px-6 sm:py-16 lg:py-24 max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-7 sm:gap-12 items-center">
                     <div class="z-10">
-                        <span class="inline-block bg-tertiary-container text-on-tertiary-fixed font-bold px-4 py-1 rounded-full text-xs uppercase tracking-[0.2em] mb-6">
+                        <span class="inline-block bg-tertiary-container text-on-tertiary-fixed font-bold px-4 py-1 rounded-full text-xs uppercase tracking-[0.2em] mb-3 sm:mb-6">
                             Technical Interview Practice
                         </span>
-                        <h1 class="text-5xl lg:text-7xl font-black text-on-surface leading-[1.1] tracking-tight mb-8">Prepare for your <span class="text-primary italic">technical interviews</span></h1>
-                        <p class="text-xl text-on-surface-variant leading-relaxed mb-10 max-w-xl">{{ config('app.name', 'Quiz System') }} is a simple question-and-answer quiz platform to help you review core concepts, test your knowledge, and practice for technical interviews.</p>
-                        <div class="flex flex-col sm:flex-row gap-4">
+                        <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black text-on-surface leading-[1.1] tracking-tight mb-4 sm:mb-8">Prepare for your <span class="text-primary italic">technical interviews</span></h1>
+                        <p class="text-base sm:text-xl text-on-surface-variant leading-relaxed mb-5 sm:mb-10 max-w-xl">{{ config('app.name', 'Quiz System') }} is a simple question-and-answer quiz platform to help you review core concepts, test your knowledge, and practice for technical interviews.</p>
+                        <div class="flex flex-wrap gap-2 sm:gap-4">
                             @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="bg-primary text-on-primary px-10 py-5 rounded-full font-bold text-lg tactile-button-primary transition-all active:scale-95 text-center">
+                                <a href="{{ route('register') }}" class="bg-primary text-on-primary inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-full font-bold text-sm sm:px-10 sm:py-5 sm:text-lg tactile-button-primary transition-all active:scale-95 text-center">
                                     Start practicing
                                 </a>
                             @endif
-                            <a href="#how-it-works" class="bg-surface-container-low text-primary px-10 py-5 rounded-full font-bold text-lg tactile-card border-2 border-outline-variant/20 hover:bg-surface-container-high transition-all text-center">
+                            <a href="#how-it-works" class="bg-surface-container-low text-primary inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-full font-bold text-sm sm:px-10 sm:py-5 sm:text-lg tactile-card border-2 border-outline-variant/20 hover:bg-surface-container-high transition-all text-center">
                                 How it works
                             </a>
                         </div>
@@ -207,7 +207,7 @@
                 </div>
             </section>
 
-            <section id="how-it-works" class="px-6 py-20 bg-surface-container-low">
+            <section id="how-it-works" class="px-4 py-10 sm:px-6 sm:py-20 bg-surface-container-low">
                 <div class="max-w-7xl mx-auto">
                     <div class="text-center mb-16">
                         <h2 class="text-3xl lg:text-4xl font-black text-on-surface tracking-tight mb-4">How it helps you prepare</h2>
@@ -239,7 +239,7 @@
                 </div>
             </section>
 
-            <section class="px-6 py-20 lg:py-32 overflow-hidden">
+            <section class="px-4 py-10 sm:px-6 sm:py-20 lg:py-32 overflow-hidden">
                 <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16">
                     <div class="w-full lg:w-1/2">
                         <h2 class="text-4xl lg:text-5xl font-black text-on-surface mb-8 leading-tight">A simple interface to <span class="text-secondary">stay focused</span></h2>
@@ -310,7 +310,7 @@
                 </div>
             </section>
 
-            <section class="relative px-6 py-24 lg:py-32 overflow-hidden bg-surface-container-low">
+            <section class="relative px-4 py-12 sm:px-6 sm:py-24 lg:py-32 overflow-hidden bg-surface-container-low">
                 <div class="absolute inset-0 -z-10">
                     <div class="absolute top-0 left-0 w-full h-full opacity-5 bg-[radial-gradient(circle_at_2px_2px,_#2a6900_1px,_transparent_0)] bg-[length:40px_40px]"></div>
                 </div>
@@ -319,7 +319,7 @@
                     <p class="text-xl text-on-surface-variant mb-12">Create an account to start taking technical interview quizzes and track your results at your own pace.</p>
                     <div class="flex flex-col sm:flex-row justify-center gap-6">
                         @if (Route::has('register'))
-                            <a href="{{ route('register') }}" class="bg-primary text-on-primary px-12 py-6 rounded-full font-bold text-xl tactile-button-primary transition-all active:scale-95 flex items-center justify-center gap-3 group">
+                            <a href="{{ route('register') }}" class="bg-primary text-on-primary min-h-11 px-5 py-2.5 rounded-full font-bold text-base sm:px-12 sm:py-6 sm:text-xl tactile-button-primary transition-all active:scale-95 flex items-center justify-center gap-3 group">
                                 Get started
                                 <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
                             </a>
@@ -334,7 +334,7 @@
                 <div class="flex flex-col items-center md:items-start gap-4">
                     <a href="{{ url('/') }}" class="flex items-center gap-2.5">
                         <x-application-logo class="h-8 w-8" />
-                        <span class="text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
+                        <span class="text-sm sm:text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
                     </a>
                     <p class="text-sm text-on-surface-variant">{{ date('Y') }} {{ config('app.name', 'Quiz System') }}. All rights reserved.</p>
                 </div>

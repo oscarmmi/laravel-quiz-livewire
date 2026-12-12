@@ -14,7 +14,7 @@
                                 return this.selectedCount > 0 && this.isValidCount;
                             }
                         }">
-                            <div class="space-y-6">
+                            <div class="space-y-3 sm:space-y-6">
                                 <!-- Source Type Switch -->
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">
@@ -51,7 +51,7 @@
                                     </label>
                                     
                                     <!-- Categories List -->
-                                    <div x-show="$wire.sourceType === 'categories'" class="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                                    <div x-show="$wire.sourceType === 'categories'" class="bg-gray-50 border border-gray-200 rounded-lg p-2 max-h-32 overflow-y-auto overscroll-contain sm:max-h-64 sm:p-4">
                                         @if($categories->isEmpty())
                                             <p class="text-sm text-gray-500 text-center py-4">
                                                 No categories with questions available.
@@ -79,7 +79,7 @@
                                     </div>
 
                                     <!-- Quizzes List -->
-                                    <div x-show="$wire.sourceType === 'quizzes'" style="display: none;" class="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                                    <div x-show="$wire.sourceType === 'quizzes'" style="display: none;" class="bg-gray-50 border border-gray-200 rounded-lg p-2 max-h-32 overflow-y-auto overscroll-contain sm:max-h-64 sm:p-4">
                                         @if($quizzes->isEmpty())
                                             <p class="text-sm text-gray-500 text-center py-4">
                                                 No quizzes available.
@@ -125,7 +125,7 @@
                                         wire:model="totalQuestions"
                                         min="1"
                                         max="1000"
-                                        class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm sm:text-sm"
+                                        class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-base sm:text-sm"
                                         placeholder="Leave empty to include all questions"
                                     >
                                     @error('totalQuestions')
@@ -140,7 +140,7 @@
                                 <div class="pt-2">
                                     <x-primary-button
                                         type="submit"
-                                        class="w-full justify-center py-3"
+                                        class="min-h-11 w-full justify-center py-2 sm:py-3"
                                         x-bind:disabled="!canSubmit"
                                         wire:loading.attr="disabled"
                                         wire:target="submit"

@@ -28,18 +28,19 @@
                 <livewire:layout.navigation />
             @endif
 
-            <!-- Page Heading -->
-            <header class="bg-white shadow">
-                <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-                    <x-breadcrumbs />
+            @unless(request()->routeIs('dashboard'))
+                <header class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+                        <x-breadcrumbs />
 
-                    @if (isset($header))
-                        <div class="mt-2">
-                            {{ $header }}
-                        </div>
-                    @endif
-                </div>
-            </header>
+                        @if (isset($header))
+                            <div class="mt-2">
+                                {{ $header }}
+                            </div>
+                        @endif
+                    </div>
+                </header>
+            @endunless
 
             <!-- Page Content -->
             <main class="flex-grow">

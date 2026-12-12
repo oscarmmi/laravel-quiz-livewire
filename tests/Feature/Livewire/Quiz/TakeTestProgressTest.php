@@ -26,7 +26,7 @@ class TakeTestProgressTest extends TestCase
 
         $q1 = Question::factory()->create(['type' => QuestionType::UniqueAnswer]);
         $q1Correct = Option::factory()->create(['question_id' => $q1->id, 'correct' => true]);
-        Option::factory()->create(['question_id' => $q1->id, 'correct' => false]);
+        $q1Wrong = Option::factory()->create(['question_id' => $q1->id, 'correct' => false]);
 
         $q2 = Question::factory()->create(['type' => QuestionType::UniqueAnswer]);
         $q2Wrong = Option::factory()->create(['question_id' => $q2->id, 'correct' => false]);
@@ -45,6 +45,8 @@ class TakeTestProgressTest extends TestCase
         // Answer question 1 and advance to step 1 (question 2), then leave without submitting
         Livewire::actingAs($user)
             ->test(TakeTest::class, ['test' => $test])
+            ->call('recordAnswer', $q1->id, $q1Wrong->id, true)
+            ->call('syncTimeSpent', 10)
             ->call('recordAnswer', $q1->id, $q1Correct->id, true)
             ->call('setStep', 1)
             ->assertSet('currentStep', 1)
@@ -60,6 +62,11 @@ class TakeTestProgressTest extends TestCase
             'question_id' => $q1->id,
             'option_id' => $q1Correct->id,
             'correct' => 1,
+        ]);
+        $this->assertDatabaseMissing('answers', [
+            'test_id' => $test->id,
+            'question_id' => $q1->id,
+            'option_id' => $q1Wrong->id,
         ]);
 
         // Re-open the test: should resume at step 1 with q1 answer already hydrated
@@ -104,6 +111,49 @@ class TakeTestProgressTest extends TestCase
             ->assertRedirect(route('test.show', ['test' => $firstTest->id], absolute: false));
 
         $this->assertEquals(1, Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->count());
+    }
+
+    public function test_practice_reveals_explanations_without_using_the_official_attempt(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $quiz = Quiz::factory()->create([
+            'user_id' => $user->id,
+            'created_by' => \App\Enums\TestCreatedBy::User,
+        ]);
+        $question = Question::factory()->create([
+            'type' => QuestionType::UniqueAnswer,
+            'answer_explanation' => 'This explanation must stay hidden during evaluation.',
+        ]);
+        $option = Option::factory()->create(['question_id' => $question->id, 'correct' => true]);
+        $quiz->questions()->attach($question);
+
+        $this->actingAs($otherUser)->get(route('quiz.practice', ['quiz' => $quiz->id]))->assertNotFound();
+        $this->actingAs($user)->get(route('quiz.practice', ['quiz' => $quiz->id]))
+            ->assertOk()
+            ->assertSee($question->answer_explanation);
+
+        Livewire::actingAs($user)->test(TakeTest::class, ['quiz' => $quiz])
+            ->call('recordAnswer', $question->id, $option->id)
+            ->call('submit')
+            ->assertSee('Practice Completed!')
+            ->assertDontSee('Your Score');
+        $this->assertDatabaseCount('tests', 0);
+        $this->assertDatabaseCount('answers', 0);
+
+        Volt::actingAs($user)->test('take-quiz-button', ['quizId' => $quiz->id])->call('start');
+        $attempt = Test::sole();
+        $this->get(route('test.show', $attempt))
+            ->assertOk()
+            ->assertDontSee($question->answer_explanation)
+            ->assertDontSee('Show answer and explanation');
+
+        Livewire::actingAs($user)->test(TakeTest::class, ['test' => $attempt])
+            ->call('recordAnswer', $question->id, $option->id)
+            ->call('submit')
+            ->assertSet('score', 100)
+            ->assertSee('Review answers')
+            ->assertSee($question->answer_explanation);
     }
 
     public function test_other_user_cannot_open_someone_elses_test(): void

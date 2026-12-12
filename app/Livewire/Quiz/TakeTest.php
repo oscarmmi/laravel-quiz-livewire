@@ -4,24 +4,38 @@ namespace App\Livewire\Quiz;
 
 use App\Enums\QuestionType;
 use App\Models\Answer;
+use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Test;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
 class TakeTest extends Component
 {
     public Quiz $quiz;
-    public Test $test;
+    #[Locked]
+    public ?Test $test = null;
     public array $answers = [];
     public int $currentStep = 0;
     public int $timeSpent = 0;
+    #[Locked]
     public bool $isSubmitted = false;
     public int $score = 0;
 
-    public function mount(Test $test): void
+    public function mount(?Test $test = null, ?Quiz $quiz = null): void
     {
+        if ($test === null) {
+            $this->quiz = Quiz::availableFor()
+                ->has('questions')
+                ->with(['questions.options', 'questions.categories'])
+                ->findOrFail($quiz?->id);
+
+            return;
+        }
+
         abort_if($test->user_id !== auth()->id(), 403);
 
         $this->test = $test;
@@ -51,9 +65,10 @@ class TakeTest extends Component
         }
     }
 
+    #[Renderless]
     public function recordAnswer(int $questionId, int $optionId, bool $checked = true): void
     {
-        if ($this->isSubmitted) {
+        if ($this->isSubmitted || $this->test === null) {
             return;
         }
 
@@ -104,9 +119,10 @@ class TakeTest extends Component
         $this->answers[$questionId] = $optionId;
     }
 
+    #[Renderless]
     public function syncTimeSpent(int $seconds): void
     {
-        if ($this->isSubmitted) {
+        if ($this->isSubmitted || $this->test === null) {
             return;
         }
 
@@ -118,9 +134,10 @@ class TakeTest extends Component
         }
     }
 
+    #[Renderless]
     public function setStep(int $step, ?int $elapsedSeconds = null): void
     {
-        if ($this->isSubmitted) {
+        if ($this->isSubmitted || $this->test === null) {
             return;
         }
 
@@ -145,19 +162,14 @@ class TakeTest extends Component
             return;
         }
 
-        if ($elapsedSeconds !== null) {
-            $this->timeSpent = max($this->timeSpent, min($elapsedSeconds, 86400 * 7));
+        if ($this->test === null) {
+            $this->isSubmitted = true;
+
+            return;
         }
 
-        // Ensure any answers bound via wire:model are persisted cleanly
-        foreach ($this->answers as $questionId => $answerData) {
-            if (is_array($answerData)) {
-                foreach ($answerData as $optionId => $isSelected) {
-                    $this->recordAnswer((int) $questionId, (int) $optionId, (bool) $isSelected);
-                }
-            } elseif (is_numeric($answerData)) {
-                $this->recordAnswer((int) $questionId, (int) $answerData, true);
-            }
+        if ($elapsedSeconds !== null) {
+            $this->timeSpent = max($this->timeSpent, min($elapsedSeconds, 86400 * 7));
         }
 
         $freshQuiz = Quiz::with('questions.options')->find($this->quiz->id);
@@ -212,6 +224,12 @@ class TakeTest extends Component
 
     public function render()
     {
-        return view('livewire.quiz.take-test');
+        $orderSeed = $this->test?->id ?? 'practice-'.$this->quiz->id;
+
+        return view('livewire.quiz.take-test', [
+            'orderedOptions' => fn (Question $question) => $question->options
+                ->sortBy(fn ($option) => crc32($orderSeed.'-'.$question->id.'-'.$option->id))
+                ->values(),
+        ]);
     }
 }

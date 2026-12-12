@@ -20,6 +20,7 @@ class Leaderboard extends Component
             ->select('user_id')
             ->selectRaw('AVG(result) as avg_result')
             ->selectRaw('SUM(time_spent) as total_time_spent')
+            ->where('status', 'completed')
             ->whereHas('user')
             ->with(['user' => function ($query) {
                 $query->select('id', 'name');

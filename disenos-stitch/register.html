@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Kinetic Lab - Join the Lab</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#fff1d7",
+                        "on-primary-container": "#245c00",
+                        "secondary-dim": "#00557a",
+                        "on-secondary-container": "#004c6e",
+                        "surface-bright": "#f8f6f5",
+                        "on-secondary": "#e9f4ff",
+                        "on-secondary-fixed": "#003852",
+                        "primary": "#2a6900",
+                        "outline-variant": "#aeadac",
+                        "surface-container-high": "#e4e2e2",
+                        "primary-fixed-dim": "#76ec33",
+                        "tertiary-container": "#fec700",
+                        "surface-container-low": "#f2f0f0",
+                        "surface-container": "#e9e8e7",
+                        "primary-dim": "#235b00",
+                        "surface-dim": "#d5d4d4",
+                        "secondary-fixed-dim": "#80ccff",
+                        "on-primary-fixed-variant": "#296700",
+                        "primary-fixed": "#84fb42",
+                        "on-secondary-fixed-variant": "#00567c",
+                        "tertiary-dim": "#644c00",
+                        "surface-variant": "#dedcdc",
+                        "secondary-fixed": "#a3d8ff",
+                        "surface": "#f8f6f5",
+                        "on-background": "#2e2f2f",
+                        "secondary-container": "#a3d8ff",
+                        "error-container": "#f95630",
+                        "error": "#b02500",
+                        "tertiary-fixed-dim": "#edba00",
+                        "secondary": "#00628c",
+                        "primary-container": "#84fb42",
+                        "on-tertiary-fixed": "#403000",
+                        "surface-container-highest": "#dedcdc",
+                        "inverse-primary": "#84fb42",
+                        "on-surface-variant": "#5c5b5b",
+                        "background": "#f8f6f5",
+                        "error-dim": "#b92902",
+                        "on-primary-fixed": "#1a4700",
+                        "on-error-container": "#520c00",
+                        "on-tertiary-container": "#574300",
+                        "surface-tint": "#2a6900",
+                        "inverse-surface": "#0e0e0e",
+                        "on-tertiary-fixed-variant": "#634c00",
+                        "on-surface": "#2e2f2f",
+                        "tertiary-fixed": "#fec700",
+                        "on-error": "#ffefec",
+                        "outline": "#777776",
+                        "inverse-on-surface": "#9e9d9c",
+                        "tertiary": "#725800",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#d5ffb9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "display": ["Plus Jakarta Sans"],
+                        "body": ["Be Vietnam Pro"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .tactile-button {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .tactile-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 0 var(--shadow-color) !important;
+        }
+
+        .bento-glow {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(132, 251, 66, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="bg-surface font-body text-on-surface min-h-screen flex flex-col">
+    <!-- Top Navigation (Shell Implementation) -->
+    <header
+        class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-xl shadow-[0_4px_0_0_rgba(174,173,172,0.2)]">
+        <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+            <div class="font-display font-bold text-2xl tracking-tight text-primary dark:text-primary-fixed">
+                Kinetic Lab
+            </div>
+            <div class="flex gap-4">
+                <a class="text-on-surface-variant font-medium hover:bg-surface-container-high transition-all duration-200 px-4 py-2 rounded-full"
+                    href="#">Explore</a>
+                <a class="text-primary font-bold px-4 py-2 rounded-full" href="#">Sign Up</a>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow flex items-center justify-center pt-24 pb-12 px-4 md:px-6">
+        <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <!-- Left Side: Mascot and Brand Messaging -->
+            <div class="hidden md:flex flex-col items-center text-center space-y-6">
+                <div class="relative group">
+                    <!-- Mascot Illustration Container -->
+                    <div
+                        class="w-64 h-64 bg-secondary-container rounded-full flex items-center justify-center border-4 border-outline-variant/20 shadow-[0_8px_0_0_rgba(174,173,172,0.4)] transition-transform duration-500 group-hover:scale-105">
+                        <img alt="Kinetic Lab Mascot" class="w-48 h-48 drop-shadow-xl"
+                            data-alt="A friendly and playful 3D robot mascot designed with smooth rounded edges and large expressive digital eyes. The mascot is colored in vibrant shades of primary green and secondary blue, reflecting a high-tech yet approachable learning environment. It is floating in front of a soft neutral background with subtle geometric patterns. The overall aesthetic is clean, modern, and engaging for a youthful tech-oriented audience."
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJklz5hbHwYK4NaicxKjQnDaqONl2_5qh7USoMCX7RED9HEzKxA1uYdryk74QaoCQr-3jiMLx3DznTKhtKXxPCj9utRSQ2I-m8fiynmpFPIIEFrwRLgw6YXyffFVBsU5WtPyx6k-ifa5Snyu4b82kWNC_FuDxIpV1JXwi4r-GqXMXbGkN0NGvcrp_CSbg6Ht_zTkH8FgE9ouB5Rn_RnuPvr0gJHnVIpfSMw1tD08fB-OfklKNqmoy3b83jfHTAdGhOKp5M-KsnHA" />
+                    </div>
+                    <!-- Speech Bubble -->
+                    <div
+                        class="absolute -top-4 -right-4 bg-tertiary-container text-on-tertiary-fixed px-6 py-3 rounded-xl rounded-bl-none font-headline font-bold text-lg shadow-[4px_4px_0_0_#634c00] animate-bounce">
+                        Join the lab! ⚡
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="font-display font-extrabold text-4xl text-on-background tracking-tight">Level up your
+                        code.</h2>
+                    <p class="text-on-surface-variant text-lg max-w-sm">Unlock the tactile way of learning programming
+                        through interactive physics and kinetic UI challenges.</p>
+                </div>
+            </div>
+            <!-- Right Side: Registration Form Card -->
+            <div
+                class="bg-surface-container-lowest p-8 md:p-10 rounded-lg border-2 border-outline-variant/20 shadow-[0_8px_0_0_rgba(174,173,172,0.3)]">
+                <div class="mb-8">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="h-2 w-12 bg-primary rounded-full"></div>
+                        <div class="h-2 w-12 bg-surface-container-high rounded-full"></div>
+                        <span class="text-label-md font-bold text-on-surface-variant ml-2">STEP 1 OF 2</span>
+                    </div>
+                    <h1 class="font-headline font-bold text-3xl text-on-background">Create Your Account</h1>
+                    <p class="text-on-surface-variant mt-1">Start your kinetic coding journey today.</p>
+                </div>
+                <form class="space-y-5" onsubmit="return false;">
+                    <div class="space-y-1.5">
+                        <label
+                            class="text-label-md font-bold text-on-surface-variant uppercase tracking-wider ml-1">Full
+                            Name</label>
+                        <input
+                            class="w-full bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-5 py-4 focus:ring-0 focus:border-secondary transition-colors outline-none text-body-lg"
+                            placeholder="Nikola Tesla" type="text" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label
+                            class="text-label-md font-bold text-on-surface-variant uppercase tracking-wider ml-1">Email
+                            Address</label>
+                        <input
+                            class="w-full bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-5 py-4 focus:ring-0 focus:border-secondary transition-colors outline-none text-body-lg"
+                            placeholder="explorer@kineticlab.com" type="email" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label
+                            class="text-label-md font-bold text-on-surface-variant uppercase tracking-wider ml-1">Password</label>
+                        <div class="relative">
+                            <input
+                                class="w-full bg-surface-container-lowest border-2 border-outline-variant rounded-xl px-5 py-4 focus:ring-0 focus:border-secondary transition-colors outline-none text-body-lg"
+                                placeholder="••••••••" type="password" />
+                            <button
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary"
+                                type="button">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 py-2">
+                        <input
+                            class="mt-1 w-5 h-5 rounded border-2 border-outline-variant text-primary focus:ring-primary cursor-pointer"
+                            id="terms" type="checkbox" />
+                        <label class="text-body-lg text-on-surface-variant leading-tight cursor-pointer" for="terms">
+                            I agree to the <a class="text-secondary font-semibold hover:underline" href="#">Terms of
+                                Service</a> and <a class="text-secondary font-semibold hover:underline" href="#">Privacy
+                                Policy</a>.
+                        </label>
+                    </div>
+                    <button
+                        class="tactile-button w-full bg-primary text-on-primary font-display font-extrabold text-lg py-5 rounded-full shadow-[0_4px_0_0_#296700] hover:bg-primary-dim flex items-center justify-center gap-2 transition-all"
+                        style="--shadow-color: #296700;" type="submit">
+                        CREATE ACCOUNT
+                        <span class="material-symbols-outlined">rocket_launch</span>
+                    </button>
+                </form>
+                <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t-2 border-surface-container-high"></div>
+                    </div>
+                    <div class="relative flex justify-center text-label-md">
+                        <span
+                            class="bg-surface-container-lowest px-4 text-on-surface-variant font-bold uppercase tracking-widest">or
+                            sign up with</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button
+                        class="flex items-center justify-center gap-2 py-3 px-4 border-2 border-outline-variant rounded-xl font-bold text-on-surface hover:bg-surface-container-low transition-colors active:translate-y-0.5">
+                        <img alt="Google" class="w-5 h-5"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGQMIFWGnprJ-Ph6DTq6drB6ZAeJBvEZ8Z7oMn8llr6Q7kBxupZB7Xd4Hq6fJGTvHRTqGE06qwncXvvZjVQt4uumDxt39yp1eQ3kVugSOvtzXT7hzYkjqvjKbeEQY3e6XeymHox9ccLcA4tcEe-UGceTbDe1N4oUfFvcSDyLspMXNNPvhh8rWA_UJJP2chh4RILyzHXpiltw1kTB6UtOR7kXA6bl3xCs5IgGREVkLm6q33y6f_3KEWmnGXqyiUrgjssg31IPFV-w" />
+                        Google
+                    </button>
+                    <button
+                        class="flex items-center justify-center gap-2 py-3 px-4 border-2 border-outline-variant rounded-xl font-bold text-on-surface hover:bg-surface-container-low transition-colors active:translate-y-0.5">
+                        <img alt="GitHub" class="w-5 h-5"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmMMDvKbJ7vCGvoaUEwPcF9wcGvM25J3FWuavOfdzpVUZQKCjawvqpq8JO5Wr463CxvrtAe_sj2AWhPA9K9WyYtCUKbvCIPV0YqQdhIPAYYxs2BU1BNNkr00le3jLvQDCH8LRYEdSu0HhhIgAuAMt52OWb-Gmn0rvbOUTSiFr3MuTazmz4zoriOu4SyhUzPcaLe_mmNHaeegFM67w1zzgHbBZtzzmtP3fFGuT-sc32rIt_jINxtOCqTFTbr_dhqXU8fggY_zTYhA" />
+                        GitHub
+                    </button>
+                </div>
+                <p class="mt-8 text-center text-on-surface-variant font-medium">
+                    Already have an account? <a class="text-primary font-bold hover:underline" href="#">Log in</a>
+                </p>
+            </div>
+        </div>
+    </main>
+    <!-- Footer (Shell Implementation) -->
+    <footer class="w-full bg-surface-container-low dark:bg-surface-dim border-t-4 border-surface-container-high">
+        <div class="flex flex-col md:flex-row justify-between items-center px-8 py-12 w-full max-w-7xl mx-auto">
+            <div class="mb-6 md:mb-0">
+                <div class="font-display font-bold text-xl text-primary mb-2">Kinetic Lab</div>
+                <p class="text-on-surface-variant font-body text-body-lg">© 2024 Kinetic Lab. Master the Code.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-8">
+                <a class="text-on-surface-variant font-body text-body-lg hover:text-primary transition-colors"
+                    href="#">Terms of Service</a>
+                <a class="text-on-surface-variant font-body text-body-lg hover:text-primary transition-colors"
+                    href="#">Privacy Policy</a>
+                <a class="text-on-surface-variant font-body text-body-lg hover:text-primary transition-colors"
+                    href="#">Curriculum</a>
+                <a class="text-on-surface-variant font-body text-body-lg hover:text-primary transition-colors"
+                    href="#">Contact</a>
+            </div>
+        </div>
+    </footer>
+    <script>
+        // Simple micro-interactions for input fields
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.closest('div').classList.add('scale-[1.01]');
+                input.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.closest('div').classList.remove('scale-[1.01]');
+            });
+        });
+
+        // Bouncy hover effect for the mascot
+        const mascot = document.querySelector('.group');
+        if (mascot) {
+            mascot.addEventListener('mouseenter', () => {
+                const bubble = document.querySelector('.animate-bounce');
+                if (bubble) {
+                    bubble.innerText = "Let's Go! 🚀";
+                }
+            });
+            mascot.addEventListener('mouseleave', () => {
+                const bubble = document.querySelector('.animate-bounce');
+                if (bubble) {
+                    bubble.innerText = "Join the lab! ⚡";
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

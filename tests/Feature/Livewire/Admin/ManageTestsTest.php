@@ -14,33 +14,26 @@ class ManageTestsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_save_creates_a_new_test()
+    public function test_admin_can_render_and_search_tests(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        $user = User::factory()->create();
-        $quiz = Quiz::factory()->create();
+        $alice = User::factory()->create(['name' => 'Alice Tester']);
+        $bob = User::factory()->create(['name' => 'Bob Tester']);
+        $quiz = Quiz::factory()->create(['title' => 'Laravel Basics']);
+
+        Test::factory()->create(['user_id' => $alice->id, 'quiz_id' => $quiz->id]);
+        Test::factory()->create(['user_id' => $bob->id, 'quiz_id' => $quiz->id]);
 
         Livewire::actingAs($admin)
             ->test(ManageTests::class)
-            ->set('user_id', $user->id)
-            ->set('quiz_id', $quiz->id)
-            ->set('result', 85)
-            ->set('ip_address', '127.0.0.1')
-            ->set('time_spent', 120)
-            ->call('save')
-            ->assertDispatched('close-modal', 'test-form')
-            ->assertHasNoErrors();
-
-        $this->assertDatabaseHas('tests', [
-            'user_id' => $user->id,
-            'quiz_id' => $quiz->id,
-            'result' => 85,
-            'ip_address' => '127.0.0.1',
-            'time_spent' => 120,
-        ]);
+            ->assertSee('Alice Tester')
+            ->assertSee('Bob Tester')
+            ->set('search', 'Alice')
+            ->assertSee('Alice Tester')
+            ->assertDontSee('Bob Tester');
     }
 
-    public function test_save_updates_an_existing_test()
+    public function test_admin_can_delete_a_test(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
         $user = User::factory()->create();
@@ -48,65 +41,30 @@ class ManageTestsTest extends TestCase
         $test = Test::factory()->create([
             'user_id' => $user->id,
             'quiz_id' => $quiz->id,
-            'result' => 50,
-            'ip_address' => '192.168.1.1',
-            'time_spent' => 60,
         ]);
 
         Livewire::actingAs($admin)
             ->test(ManageTests::class)
-            ->set('testId', $test->id)
-            ->set('user_id', $user->id)
-            ->set('quiz_id', $quiz->id)
-            ->set('result', 95)
-            ->set('ip_address', '127.0.0.2')
-            ->set('time_spent', 150)
-            ->call('save')
-            ->assertDispatched('close-modal', 'test-form')
-            ->assertHasNoErrors();
+            ->call('delete', $test->id)
+            ->assertDispatched('close-modal', 'confirm-test-delete');
 
-        $this->assertDatabaseHas('tests', [
-            'id' => $test->id,
+        $this->assertSoftDeleted('tests', ['id' => $test->id]);
+    }
+
+    public function test_non_admin_cannot_delete_a_test(): void
+    {
+        $user = User::factory()->create(['is_admin' => false]);
+        $quiz = Quiz::factory()->create();
+        $test = Test::factory()->create([
             'user_id' => $user->id,
             'quiz_id' => $quiz->id,
-            'result' => 95,
-            'ip_address' => '127.0.0.2',
-            'time_spent' => 150,
         ]);
-    }
 
-    public function test_save_validates_required_fields()
-    {
-        $admin = User::factory()->create(['is_admin' => true]);
-
-        Livewire::actingAs($admin)
+        Livewire::actingAs($user)
             ->test(ManageTests::class)
-            ->call('save')
-            ->assertHasErrors([
-                'user_id' => 'required',
-                'quiz_id' => 'required',
-                'result' => 'required',
-            ]);
-    }
+            ->call('delete', $test->id)
+            ->assertForbidden();
 
-    public function test_save_validates_field_formats()
-    {
-        $admin = User::factory()->create(['is_admin' => true]);
-
-        Livewire::actingAs($admin)
-            ->test(ManageTests::class)
-            ->set('user_id', 9999) // does not exist
-            ->set('quiz_id', 9999) // does not exist
-            ->set('result', -10)
-            ->set('ip_address', 'not-an-ip')
-            ->set('time_spent', -5)
-            ->call('save')
-            ->assertHasErrors([
-                'user_id' => 'exists',
-                'quiz_id' => 'exists',
-                'result' => 'min',
-                'ip_address' => 'ip',
-                'time_spent' => 'min',
-            ]);
+        $this->assertDatabaseHas('tests', ['id' => $test->id, 'deleted_at' => null]);
     }
 }

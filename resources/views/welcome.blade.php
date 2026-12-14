@@ -17,9 +17,8 @@
     <body class="overflow-x-hidden">
         <header class="fixed top-0 w-full z-50 bg-[#f8f6f5]/80 backdrop-blur-md border-b-4 border-outline-variant/20">
             <div class="flex justify-between items-center gap-2 px-3 py-2 sm:px-6 sm:py-4 max-w-7xl mx-auto">
-                <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2 sm:gap-3 group">
+                <a href="{{ url('/') }}" aria-label="{{ config('app.name', 'Quiz System') }}" class="flex min-w-0 items-center group">
                     <x-application-logo class="size-7 shrink-0 sm:size-10 transition-transform group-hover:scale-105" />
-                    <span class="text-sm sm:text-2xl font-black text-primary tracking-tight">{{ config('app.name', 'Quiz System') }}</span>
                 </a>
                 @if (Route::has('login'))
                     <livewire:welcome.navigation />

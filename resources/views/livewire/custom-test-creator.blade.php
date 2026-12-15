@@ -1,26 +1,20 @@
 <div>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Custom Test Creator') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+    <div class="text-gray-900">
                     @if(!$isSubmitted)
                         <form wire:submit.prevent="submit" x-data="{
                             get selectedCount() {
-                                return $wire.sourceType === 'categories' 
+                                return $wire.sourceType === 'categories'
                                     ? ($wire.selectedCategories ? $wire.selectedCategories.length : 0)
                                     : ($wire.selectedQuizzes ? $wire.selectedQuizzes.length : 0);
                             },
+                            get isValidCount() {
+                                return $wire.totalQuestions === null || $wire.totalQuestions === '' || Number($wire.totalQuestions) >= 1;
+                            },
                             get canSubmit() {
-                                return this.selectedCount > 0 && $wire.totalQuestions > 0;
+                                return this.selectedCount > 0 && this.isValidCount;
                             }
                         }">
-                            <div class="space-y-6">
+                            <div class="space-y-3 sm:space-y-6">
                                 <!-- Source Type Switch -->
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">
@@ -57,7 +51,7 @@
                                     </label>
                                     
                                     <!-- Categories List -->
-                                    <div x-show="$wire.sourceType === 'categories'" class="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                                    <div x-show="$wire.sourceType === 'categories'" class="bg-gray-50 border border-gray-200 rounded-lg p-2 max-h-32 overflow-y-auto overscroll-contain sm:max-h-64 sm:p-4">
                                         @if($categories->isEmpty())
                                             <p class="text-sm text-gray-500 text-center py-4">
                                                 No categories with questions available.
@@ -85,7 +79,7 @@
                                     </div>
 
                                     <!-- Quizzes List -->
-                                    <div x-show="$wire.sourceType === 'quizzes'" style="display: none;" class="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                                    <div x-show="$wire.sourceType === 'quizzes'" style="display: none;" class="bg-gray-50 border border-gray-200 rounded-lg p-2 max-h-32 overflow-y-auto overscroll-contain sm:max-h-64 sm:p-4">
                                         @if($quizzes->isEmpty())
                                             <p class="text-sm text-gray-500 text-center py-4">
                                                 No quizzes available.
@@ -120,10 +114,10 @@
                                     </p>
                                 </div>
 
-                                <!-- Total Questions Input -->
+                                <!-- Optional Max Questions Input -->
                                 <div>
                                     <label for="totalQuestions" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Total Questions <span class="text-red-500">*</span>
+                                        Max Questions <span class="text-gray-400 font-normal">(Optional)</span>
                                     </label>
                                     <input
                                         type="number"
@@ -131,26 +125,28 @@
                                         wire:model="totalQuestions"
                                         min="1"
                                         max="1000"
-                                        class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm sm:text-sm"
-                                        :class="{'border-red-300': {{ $totalQuestions }} < 1}"
-                                        placeholder="Enter number of questions"
+                                        class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-base sm:text-sm"
+                                        placeholder="Leave empty to include all questions"
                                     >
                                     @error('totalQuestions')
                                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                     @enderror
                                     <p class="mt-2 text-sm text-gray-500">
-                                        Questions will be distributed as equally as possible among selected categories.
+                                        Leave empty to include <strong>all</strong> questions from the selected bank, or enter a maximum number of random questions.
                                     </p>
                                 </div>
 
                                 <!-- Submit Button -->
-                                <div class="pt-4">
-<x-primary-button
-                    type="submit"
-                    class="w-full justify-center py-3"
-                    x-bind:disabled="!canSubmit"
-                >
-                                        {{ __('Generate Custom Test') }}
+                                <div class="pt-2">
+                                    <x-primary-button
+                                        type="submit"
+                                        class="min-h-11 w-full justify-center py-2 sm:py-3"
+                                        x-bind:disabled="!canSubmit"
+                                        wire:loading.attr="disabled"
+                                        wire:target="submit"
+                                    >
+                                        <span wire:loading.remove wire:target="submit">{{ __('Generate Custom Test') }}</span>
+                                        <span wire:loading wire:target="submit">{{ __('Generating...') }}</span>
                                     </x-primary-button>
                                 </div>
                             </div>
@@ -218,8 +214,5 @@
                             </div>
                         </div>
                     @endif
-                </div>
-            </div>
-        </div>
     </div>
 </div>

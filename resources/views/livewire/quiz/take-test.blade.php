@@ -1,144 +1,359 @@
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-            <div class="p-6 text-gray-900">
-                @if($isSubmitted)
-                    <div class="text-center py-8">
-                        <div class="mb-4 inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 text-green-500">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+<div class="py-6 sm:py-12">
+    @php
+        $isPractice = $test === null;
+    @endphp
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if($isSubmitted)
+            <div class="bg-white rounded-lg p-8 sm:p-10 tactile-card border-4 border-outline-variant/20 text-center">
+                <div class="mb-5 inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary text-on-primary shadow-[0_4px_0_0_#296700]">
+                    <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface mb-2">{{ $isPractice ? __('Practice Completed!') : __('Quiz Completed!') }}</h2>
+                <p class="text-on-surface-variant mb-6">{{ $isPractice ? __('Practice does not count toward the leaderboard.') : __('You have successfully finished the quiz.') }}</p>
+
+                @unless($isPractice)
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto mb-8">
+                        <div class="bg-primary-container/25 rounded-2xl p-5 border-2 border-primary/25">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Your Score</p>
+                            <p class="text-4xl sm:text-5xl font-black text-primary mt-2 tabular-nums">{{ $score }}%</p>
                         </div>
-                        <h2 class="text-2xl font-bold mb-2">Quiz Completed!</h2>
-                        <p class="text-gray-600 mb-6">You have successfully finished the quiz.</p>
-                        
-                        <div class="bg-gray-50 rounded-lg p-6 max-w-md mx-auto mb-8 border border-gray-200">
-                            <p class="text-lg font-medium text-gray-800">Your Score</p>
-                            <p class="text-4xl font-bold text-indigo-600 mt-2">{{ $score }} %</p>
-                        </div>
-
-                        <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                            Back to Dashboard
-                        </a>
-                    </div>
-                @else
-                    <h2 class="text-2xl font-bold mb-4">{{ $quiz->title }}</h2>
-                    <p class="mb-6">{{ $quiz->description }}</p>
-
-                    <div x-data="{ step: 0, total: {{ $quiz->questions->count() }} }">
-                        <!-- Progress Bar -->
-                        <div class="mb-2 bg-gray-200 rounded-full h-2.5">
-                            <div class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" x-bind:style="'width: ' + ((step + 1) / total * 100) + '%'"></div>
-                        </div>
-                        <div class="mb-6 text-sm text-gray-500 text-right">
-                            Question <span x-text="step + 1"></span> of <span x-text="total"></span>
-                        </div>
-
-                        <div class="space-y-8 min-h-[250px]">
-                            @foreach($quiz->questions as $index => $question)
-                                <div class="border-t pt-6" x-show="step === {{ $index }}" x-cloak>
-                                    <h3 class="text-lg font-semibold mb-3">{{ $question->question_text }}</h3>
-                                    
-                                    @if($question->answer_explanation)
-                                        <div class="mt-6 border border-indigo-200 rounded-lg overflow-hidden" x-data="{ open: false }">
-                                            <button type="button" x-on:click="open = !open"
-                                                class="w-full flex items-center justify-between p-4 bg-indigo-50 hover:bg-indigo-100 transition-colors text-indigo-800 text-sm uppercase tracking-wide font-bold">
-                                                <span class="flex items-center">
-                                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                    Explanation
-                                                </span>
-                                                <svg class="w-4 h-4 transition-transform duration-200" x-bind:class="open ? 'rotate-180' : ''"
-                                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                                </svg>
-                                            </button>
-                                            <div x-show="open"
-                                                x-transition:enter="transition ease-out duration-200"
-                                                x-transition:enter-start="opacity-0"
-                                                x-transition:enter-end="opacity-100"
-                                                x-transition:leave="transition ease-in duration-150"
-                                                x-transition:leave-start="opacity-100"
-                                                x-transition:leave-end="opacity-0"
-                                                class="p-4 text-indigo-800 text-sm border-t border-indigo-200">
-                                                {{ $question->answer_explanation }}
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    @if($question->code_snippet)
-                                        <div class="mb-4 rounded-lg overflow-hidden">
-                                            <pre class="!p-4 overflow-x-auto text-sm"><code>{{ $question->code_snippet }}</code></pre>
-                                        </div>
-                                    @endif
-
-                                    @if($question->type === \App\Enums\QuestionType::SingleLine)
-                                        <x-text-input wire:model="answers.{{ $question->id }}" type="text" class="w-full mt-2" placeholder="Type your answer here..." />
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiLine)
-                                        <textarea wire:model="answers.{{ $question->id }}" class="mt-2 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4" placeholder="Type your detailed answer here..."></textarea>
-                                    @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($question->options as $option)
-                                                <label class="flex items-center p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="radio" wire:model="answers.{{ $question->id }}" name="question_{{ $question->id }}" value="{{ $option->id }}" class="text-indigo-600 focus:ring-indigo-500">
-                                                    <span class="ml-3">{{ $option->text }}</span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                            @foreach($question->options as $option)
-                                                <label class="flex items-center p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                                                    <input type="checkbox" wire:model="answers.{{ $question->id }}.{{ $option->id }}" value="{{ $option->id }}" class="text-indigo-600 focus:ring-indigo-500 rounded border-gray-300">
-                                                    <span class="ml-3">{{ $option->text }}</span>
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <div class="mt-8 flex justify-between gap-3 border-t pt-6">
-                            <div class="flex gap-3">
-                                <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150">
-                                    Cancel
-                                </a>
-                                <button type="button" x-show="step > 0" x-on:click="step--" x-cloak class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    Back
-                                </button>
-                            </div>
-                            
-                            <div class="flex gap-3">
-                                <x-primary-button type="button" x-show="step < (total - 1)" x-on:click.prevent="step++">
-                                    Next
-                                </x-primary-button>
-<div x-show="step >= (total - 1)">
-                                        <x-primary-button x-on:click="$dispatch('open-modal', 'confirm-submit')">
-                                            Submit Quiz
-                                        </x-primary-button>
-                                    </div>
-
-                                    <x-modal name="confirm-submit" :show="false">
-                                        <div class="p-6">
-                                            <h3 class="text-lg font-medium text-gray-900">
-                                                Submit Quiz?
-                                            </h3>
-                                            <p class="mt-2 text-sm text-gray-600">
-                                                Are you sure you want to submit your quiz? Once submitted, you cannot change your answers.
-                                            </p>
-                                            <div class="mt-6 flex justify-end gap-3">
-                                                <x-secondary-button x-on:click="$dispatch('close-modal', 'confirm-submit')">
-                                                    Cancel
-                                                </x-secondary-button>
-                                                <x-primary-button wire:click="submit" x-on:click="$dispatch('close-modal', 'confirm-submit')">
-                                                    Confirm Submit
-                                                </x-primary-button>
-                                            </div>
-                                        </div>
-                                    </x-modal>
-                            </div>
+                        <div class="bg-secondary-container/25 rounded-2xl p-5 border-2 border-secondary/25">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-secondary">Time Taken</p>
+                            <p class="text-4xl sm:text-5xl font-black text-secondary mt-2 tabular-nums">{{ $this->formattedTimeSpent }}</p>
                         </div>
                     </div>
+                @endunless
+
+                <a href="{{ route('dashboard') }}" wire:navigate
+                    class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-on-primary rounded-full font-bold text-sm tactile-button-primary transition-all">
+                    <span>Back to Dashboard</span>
+                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                </a>
+            </div>
+            @unless($isPractice)
+                <section class="mt-6 space-y-3" aria-labelledby="answer-review">
+                    <h2 id="answer-review" class="font-display text-xl font-extrabold text-on-surface">{{ __('Review answers') }}</h2>
+                    @foreach($quiz->questions as $question)
+                        @include('livewire.quiz.explanation', [
+                            'options' => $orderedOptions($question),
+                            'heading' => $loop->iteration.'. '.$question->question_text,
+                        ])
+                    @endforeach
+                </section>
+            @endunless
+        @else
+            <div class="mb-4">
+                <p class="mb-1 text-xs font-extrabold uppercase tracking-wide text-secondary">
+                    {{ $isPractice ? __('Practice with explanations') : __('Official test') }}
+                </p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">{{ $quiz->title }}</h2>
+                @if($quiz->description)
+                    <p class="mt-1.5 text-sm sm:text-base text-on-surface-variant">{{ $quiz->description }}</p>
                 @endif
             </div>
-        </div>
+
+            <div
+                x-data="{
+                    step: {{ $currentStep }},
+                    total: {{ $quiz->questions->count() }},
+                    sliding: false,
+                    elapsed: {{ $timeSpent }},
+                    lastSynced: {{ $timeSpent }},
+                    paused: false,
+                    timerId: null,
+                    onVisibilityChange: null,
+                    onPageHide: null,
+                    practice: @js($isPractice),
+                    answerSave: Promise.resolve(),
+                    saveAnswer(questionId, optionId, checked) {
+                        if (!this.practice) {
+                            this.answerSave = this.answerSave.then(() => $wire.recordAnswer(questionId, optionId, checked));
+                        }
+                    },
+                    get progress() {
+                        return this.total > 0 ? ((this.step + 1) / this.total) * 100 : 0;
+                    },
+                    formatTime(totalSeconds) {
+                        const s = Math.max(0, Math.floor(totalSeconds));
+                        const hrs = Math.floor(s / 3600);
+                        const mins = Math.floor((s % 3600) / 60);
+                        const secs = s % 60;
+                        const pad = (n) => String(n).padStart(2, '0');
+                        return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+                    },
+                    flushTime() {
+                        if (!this.practice && this.elapsed > this.lastSynced) {
+                            this.lastSynced = this.elapsed;
+                            return $wire.syncTimeSpent(this.elapsed);
+                        }
+                    },
+                    init() {
+                        this.paused = document.hidden;
+                        this.timerId = setInterval(() => {
+                            if (!this.paused) {
+                                this.elapsed++;
+                                if (this.elapsed - this.lastSynced >= 10) {
+                                    this.flushTime();
+                                }
+                            }
+                        }, 1000);
+
+                        this.onVisibilityChange = () => {
+                            if (document.hidden) {
+                                this.paused = true;
+                                this.flushTime();
+                            } else {
+                                this.paused = false;
+                            }
+                        };
+                        this.onPageHide = () => {
+                            this.paused = true;
+                            this.flushTime();
+                        };
+
+                        document.addEventListener('visibilitychange', this.onVisibilityChange);
+                        window.addEventListener('pagehide', this.onPageHide);
+                        window.addEventListener('beforeunload', this.onPageHide);
+                    },
+                    destroy() {
+                        this.paused = true;
+                        this.flushTime();
+                        if (this.timerId) clearInterval(this.timerId);
+                        if (this.onVisibilityChange) document.removeEventListener('visibilitychange', this.onVisibilityChange);
+                        if (this.onPageHide) {
+                            window.removeEventListener('pagehide', this.onPageHide);
+                            window.removeEventListener('beforeunload', this.onPageHide);
+                        }
+                    },
+                    goTo(target) {
+                        if (target < 0 || target >= this.total || this.sliding) return;
+                        this.sliding = true;
+                        this.lastSynced = this.elapsed;
+                        if (!this.practice) $wire.setStep(target, this.elapsed);
+                        setTimeout(() => {
+                            this.step = target;
+                            this.sliding = false;
+                        }, 180);
+                    }
+                }"
+                class="bg-white rounded-lg p-6 sm:p-8 tactile-card border-4 border-outline-variant/20 overflow-hidden"
+            >
+                @foreach($quiz->questions as $index => $question)
+                    @php
+                        $indexedOptions = $orderedOptions($question);
+                        $savedSingle = isset($answers[$question->id]) && !is_array($answers[$question->id])
+                            ? (int) $answers[$question->id]
+                            : null;
+                        $savedMulti = isset($answers[$question->id]) && is_array($answers[$question->id])
+                            ? $answers[$question->id]
+                            : (object) [];
+                    @endphp
+
+                    <div
+                        wire:key="quiz-question-{{ $question->id }}"
+                        x-show="step === {{ $index }}"
+                        x-cloak
+                        x-data="{ selectedOption: @js($savedSingle), selectedMulti: @js($savedMulti) }"
+                    >
+                        <!-- Header: Category Pills + Progress Bar + Counter -->
+                        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 mb-6">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                @forelse($question->categories as $category)
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container/40 text-secondary font-bold text-xs uppercase tracking-wider">
+                                        {{ $category->name }}
+                                    </span>
+                                @empty
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container/40 text-secondary font-bold text-xs uppercase tracking-wider">
+                                        Quiz
+                                    </span>
+                                @endforelse
+
+                                @if($question->version)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-container/45 text-on-tertiary-fixed font-bold text-xs">
+                                        <span class="material-symbols-outlined text-sm">sell</span>
+                                        {{ $question->version }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="flex-1 min-w-[120px] h-3.5 bg-surface-container rounded-full overflow-hidden">
+                                <div
+                                    class="bg-tertiary-container h-full rounded-full transition-all duration-700 ease-out"
+                                    :style="`width: ${progress}%`"
+                                ></div>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border-2 border-outline-variant/25 text-on-surface font-extrabold text-xs tabular-nums transition-opacity"
+                                    :class="paused ? 'opacity-60' : ''"
+                                    title="Elapsed time (pauses automatically when you leave)"
+                                >
+                                    <span class="material-symbols-outlined text-sm text-primary" :class="paused ? '' : 'animate-pulse'">timer</span>
+                                    <span x-text="formatTime(elapsed)"></span>
+                                </span>
+                                <span class="text-xs font-extrabold text-on-surface-variant tabular-nums" x-text="`${step + 1}/${total}`"></span>
+                            </div>
+                        </div>
+
+                        <!-- Sliding Question Body -->
+                        <div
+                            class="transition-all duration-300 ease-in-out"
+                            :class="sliding ? '-translate-x-8 opacity-0' : 'translate-x-0 opacity-100'"
+                        >
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-on-surface mb-5 leading-snug">
+                                {{ $question->question_text }}
+                            </h3>
+
+                            @if($question->code_snippet)
+                                <div class="mb-5 rounded-2xl overflow-hidden border-2 border-outline-variant/20">
+                                    <pre class="!p-4 !m-0 overflow-x-auto text-sm"><code>{{ $question->code_snippet }}</code></pre>
+                                </div>
+                            @endif
+
+                            @if($isPractice)
+                                @include('livewire.quiz.explanation', [
+                                    'options' => $indexedOptions,
+                                    'heading' => __('Show answer and explanation'),
+                                ])
+                            @endif
+
+                            <!-- Options / Inputs -->
+                            @if($question->type === \App\Enums\QuestionType::SingleLine)
+                                <div class="mb-6">
+                                    <input
+                                        type="text"
+                                        wire:model="answers.{{ $question->id }}"
+                                        class="w-full px-5 py-3.5 rounded-2xl border-2 border-outline-variant/30 bg-surface-container-low/50 text-on-surface font-medium focus:border-secondary focus:ring-secondary focus:bg-white transition-all"
+                                        placeholder="Type your answer here..."
+                                    />
+                                </div>
+                            @elseif($question->type === \App\Enums\QuestionType::MultiLine)
+                                <div class="mb-6">
+                                    <textarea
+                                        wire:model="answers.{{ $question->id }}"
+                                        rows="4"
+                                        class="w-full px-5 py-3.5 rounded-2xl border-2 border-outline-variant/30 bg-surface-container-low/50 text-on-surface font-medium focus:border-secondary focus:ring-secondary focus:bg-white transition-all"
+                                        placeholder="Type your detailed answer here..."
+                                    ></textarea>
+                                </div>
+                            @elseif($question->type === \App\Enums\QuestionType::UniqueAnswer)
+                                <div class="space-y-3 mb-6">
+                                    @foreach($indexedOptions as $optIndex => $option)
+                                        @php $letter = chr(65 + $optIndex); @endphp
+                                        <label
+                                            class="relative w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center gap-3 select-none cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2"
+                                            :class="selectedOption === {{ $option->id }}
+                                                ? 'border-secondary-dim bg-secondary text-white shadow-[0_3px_0_0_#003852]'
+                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-secondary-container/20'"
+                                        >
+                                            <input
+                                                type="radio"
+                                                :checked="selectedOption === {{ $option->id }}"
+                                                x-on:change="selectedOption = {{ $option->id }}; saveAnswer({{ $question->id }}, {{ $option->id }}, true)"
+                                                name="question_{{ $question->id }}"
+                                                value="{{ $option->id }}"
+                                                class="sr-only inset-y-1/2 left-4"
+                                            />
+                                            <span class="leading-snug">
+                                                <span class="mr-1.5" :class="selectedOption === {{ $option->id }} ? 'text-secondary-container' : 'text-primary'">{{ $letter }}.</span>
+                                                {{ $option->text }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @elseif($question->type === \App\Enums\QuestionType::MultiAnswer)
+                                <div class="space-y-3 mb-6">
+                                    @foreach($indexedOptions as $optIndex => $option)
+                                        @php $letter = chr(65 + $optIndex); @endphp
+                                        <label
+                                            class="relative w-full px-5 py-3.5 rounded-lg border-2 font-bold flex items-center gap-3 select-none cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2"
+                                            :class="selectedMulti[{{ $option->id }}]
+                                                ? 'border-secondary-dim bg-secondary text-white shadow-[0_3px_0_0_#003852]'
+                                                : 'border-outline-variant/30 bg-surface-container-low/50 text-on-surface shadow-[0_3px_0_0_rgba(174,173,172,0.35)] hover:border-secondary/50 hover:bg-secondary-container/20'"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                :checked="!!selectedMulti[{{ $option->id }}]"
+                                                x-on:change="selectedMulti[{{ $option->id }}] = $event.target.checked; saveAnswer({{ $question->id }}, {{ $option->id }}, $event.target.checked)"
+                                                value="{{ $option->id }}"
+                                                class="sr-only inset-y-1/2 left-4"
+                                            />
+                                            <span class="leading-snug">
+                                                <span class="mr-1.5" :class="selectedMulti[{{ $option->id }}] ? 'text-secondary-container' : 'text-primary'">{{ $letter }}.</span>
+                                                {{ $option->text }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+
+                <!-- Navigation Footer -->
+                <div class="mt-6 pt-6 border-t-2 border-outline-variant/20 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('dashboard') }}"
+                            x-on:click.prevent="paused = true; await answerSave; await flushTime(); Livewire.navigate($el.href)"
+                            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-surface-container-low border-2 border-outline-variant/30 text-on-surface-variant font-bold text-xs uppercase tracking-wider hover:bg-surface-container transition-all">
+                            {{ $isPractice ? __('Exit practice') : __('Save & Exit') }}
+                        </a>
+                        <button
+                            type="button"
+                            x-show="step > 0"
+                            x-on:click="goTo(step - 1)"
+                            x-cloak
+                            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-surface-container border-2 border-outline-variant/30 text-on-surface font-bold text-xs uppercase tracking-wider hover:bg-surface-container-high transition-all"
+                        >
+                            <span class="material-symbols-outlined text-base">arrow_back</span>
+                            <span>Back</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            x-show="step < (total - 1)"
+                            x-on:click.prevent="goTo(step + 1)"
+                            class="inline-flex items-center gap-1.5 px-7 py-2.5 rounded-full bg-primary text-on-primary font-bold text-xs uppercase tracking-wider tactile-button-primary transition-all"
+                        >
+                            <span>Next</span>
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </button>
+
+                        <div x-show="step >= (total - 1)" x-cloak>
+                            <button
+                                type="button"
+                                x-on:click="practice ? $wire.submit() : $dispatch('open-modal', 'confirm-submit')"
+                                class="inline-flex items-center gap-1.5 px-7 py-2.5 rounded-full bg-primary text-on-primary font-bold text-xs uppercase tracking-wider tactile-button-primary transition-all"
+                            >
+                                <span>{{ $isPractice ? __('Finish practice') : __('Submit Quiz') }}</span>
+                                <span class="material-symbols-outlined text-base">check</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <x-modal name="confirm-submit" :show="false">
+                    <div class="p-6">
+                        <h3 class="text-lg font-extrabold text-on-surface">
+                            Submit Quiz?
+                        </h3>
+                        <p class="mt-2 text-sm text-on-surface-variant">
+                            Are you sure you want to submit your quiz? Once submitted, you cannot change your answers.
+                        </p>
+                        <div class="mt-6 flex justify-end gap-3">
+                            <x-secondary-button x-on:click="$dispatch('close-modal', 'confirm-submit')">
+                                Cancel
+                            </x-secondary-button>
+                            <x-primary-button x-on:click="paused = true; $dispatch('close-modal', 'confirm-submit'); await answerSave; $wire.submit(elapsed)">
+                                Confirm Submit
+                            </x-primary-button>
+                        </div>
+                    </div>
+                </x-modal>
+            </div>
+        @endif
     </div>
 </div>

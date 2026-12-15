@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TestCreatedBy;
 use App\Models\Question;
 use App\Models\Quiz;
+use App\Models\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,5 +66,47 @@ class HomeControllerTest extends TestCase
         $this->assertTrue($quizzes->contains($adminQuiz));
         $this->assertTrue($quizzes->contains($userQuiz));
         $this->assertFalse($quizzes->contains($otherUserQuiz));
+    }
+
+    public function test_dashboard_archives_only_the_users_completed_quizzes_older_than_six_months(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 31)->setTime(12, 0));
+        $cutoff = now()->subMonthsNoOverflow(6);
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        [$old, $atCutoff, $inProgress, $new] = Quiz::factory()->count(4)
+            ->create(['created_by' => TestCreatedBy::Admin])
+            ->each(fn (Quiz $quiz) => $quiz->questions()->attach(Question::factory()->create()))
+            ->all();
+
+        $archivedAttempt = Test::factory()->for($user)->for($old)->create([
+            'status' => 'completed',
+            'completed_at' => $cutoff->copy()->subSecond(),
+        ]);
+        Test::factory()->for($user)->for($atCutoff)->create([
+            'status' => 'completed',
+            'completed_at' => $cutoff,
+        ]);
+        Test::factory()->for($user)->for($inProgress)->create(['created_at' => $cutoff->copy()->subDay()]);
+        Test::factory()->for($otherUser)->for($new)->create([
+            'status' => 'completed',
+            'completed_at' => $cutoff->copy()->subMonth(),
+        ]);
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee($atCutoff->title)
+            ->assertSee($inProgress->title)
+            ->assertSee($new->title)
+            ->assertDontSee($old->title);
+
+        $this->get(route('dashboard', ['tab' => 'archived']))
+            ->assertOk()
+            ->assertSee($old->title)
+            ->assertSee(route('test.show', $archivedAttempt))
+            ->assertDontSee($atCutoff->title)
+            ->assertDontSee($inProgress->title)
+            ->assertDontSee($new->title);
     }
 }

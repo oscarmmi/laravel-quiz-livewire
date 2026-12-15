@@ -21,7 +21,9 @@ class ManageQuestions extends Component
     public $code_snippet = '';
     public $answer_explanation = '';
     public $more_info_link = '';
+    public $video_url = '';
     public $type = 'unique-answer';
+    public $version = '';
     public $category_ids = [];
 
     public function mount()
@@ -31,7 +33,7 @@ class ManageQuestions extends Component
 
     public function resetForm()
     {
-        $this->reset(['questionId', 'question_text', 'code_snippet', 'answer_explanation', 'more_info_link', 'type', 'category_ids']);
+        $this->reset(['questionId', 'question_text', 'code_snippet', 'answer_explanation', 'more_info_link', 'video_url', 'type', 'version', 'category_ids']);
         $this->resetValidation();
     }
 
@@ -42,7 +44,9 @@ class ManageQuestions extends Component
             'code_snippet' => 'nullable|string',
             'answer_explanation' => 'nullable|string',
             'more_info_link' => 'nullable|url',
+            'video_url' => 'nullable|url|max:2048',
             'type' => 'required|in:single-line,multi-line,unique-answer,multi-answer',
+            'version' => 'nullable|string|max:100',
             'category_ids' => 'required|array|min:1',
         ]);
 
@@ -53,7 +57,10 @@ class ManageQuestions extends Component
                 'code_snippet' => $this->code_snippet,
                 'answer_explanation' => $this->answer_explanation,
                 'more_info_link' => $this->more_info_link,
+                'video_url' => filled($this->video_url) ? trim($this->video_url) : null,
+                'video_status' => filled($this->video_url) ? 'published' : null,
                 'type' => $this->type,
+                'version' => filled($this->version) ? trim($this->version) : null,
             ]
         );
 
@@ -119,7 +126,10 @@ class ManageQuestions extends Component
         $questions = Question::query()
             ->with(['categories', 'options'])
             ->when($this->search, function ($query) {
-                $query->where('question_text', 'like', '%' . $this->search . '%');
+                $query->where(function ($q) {
+                    $q->where('question_text', 'like', '%' . $this->search . '%')
+                      ->orWhere('version', 'like', '%' . $this->search . '%');
+                });
             })
             ->latest()
             ->paginate(10);

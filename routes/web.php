@@ -19,10 +19,18 @@ Route::get('test/{test}', \App\Livewire\Quiz\TakeTest::class)
     ->middleware(['auth'])
     ->name('test.show');
 
+Route::get('practice/{quiz:id}', \App\Livewire\Quiz\TakeTest::class)
+    ->middleware(['auth'])
+    ->name('quiz.practice');
+
 
 Route::get('admin/users', \App\Livewire\Admin\ManageAdmins::class)
     ->middleware(['auth'])
     ->name('admin.users');
+
+Route::get('admin/categories', \App\Livewire\Admin\ManageCategories::class)
+    ->middleware(['auth'])
+    ->name('admin.categories');
 
 Route::get('admin/questions', \App\Livewire\Admin\ManageQuestions::class)
     ->middleware(['auth'])

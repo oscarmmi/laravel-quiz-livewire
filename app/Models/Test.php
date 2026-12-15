@@ -13,13 +13,18 @@ class Test extends Model
     protected $fillable = [
         'user_id',
         'quiz_id',
+        'status',
+        'current_step',
         'result',
         'ip_address',
         'time_spent',
+        'completed_at',
         'created_by',
     ];
 
     protected $casts = [
+        'current_step' => 'integer',
+        'completed_at' => 'datetime',
         'created_by' => \App\Enums\TestCreatedBy::class,
     ];
 
@@ -33,8 +38,18 @@ class Test extends Model
         return $this->belongsTo(Quiz::class);
     }
 
+    public function answers()
+    {
+        return $this->hasMany(Answer::class);
+    }
+
     public function questions()
     {
         return $this->belongsToMany(Question::class, 'answers', 'test_id', 'question_id');
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
     }
 }

@@ -36,6 +36,11 @@ class Quiz extends Model
         return $this->belongsToMany(Question::class);
     }
 
+    public function tests()
+    {
+        return $this->hasMany(Test::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

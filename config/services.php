@@ -47,4 +47,8 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'quiz_api' => [
+        'token' => env('QUIZ_API_TOKEN'),
+    ],
+
 ];

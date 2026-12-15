@@ -58,12 +58,17 @@ class QuizModelTest extends TestCase
 
     public function test_quiz_scope_not_by_user()
     {
-        $adminQuiz = Quiz::factory()->create(['created_by' => 'admin']);
-        $userQuiz = Quiz::factory()->create(['created_by' => 'user']);
+        $currentUser = \App\Models\User::factory()->create();
+        $otherUser = \App\Models\User::factory()->create();
+
+        $otherQuiz = Quiz::factory()->create(['user_id' => $otherUser->id]);
+        $ownQuiz = Quiz::factory()->create(['user_id' => $currentUser->id]);
+
+        $this->actingAs($currentUser);
 
         $results = Quiz::notByUser()->get();
 
-        $this->assertTrue($results->contains($adminQuiz));
-        $this->assertFalse($results->contains($userQuiz));
+        $this->assertTrue($results->contains($otherQuiz));
+        $this->assertFalse($results->contains($ownQuiz));
     }
 }

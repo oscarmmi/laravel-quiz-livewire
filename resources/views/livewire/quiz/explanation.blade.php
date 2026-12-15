@@ -1,8 +1,10 @@
 @php
     $correctOptions = $options->where('correct', true);
+    $hasVideo = $question->hasVideo();
+    $videoEmbedUrl = $question->videoEmbedUrl();
 @endphp
 
-@if($question->answer_explanation || $correctOptions->isNotEmpty() || $question->more_info_link)
+@if($question->answer_explanation || $correctOptions->isNotEmpty() || $question->more_info_link || $hasVideo)
     <details class="mb-4 overflow-hidden rounded-lg border border-secondary/25 bg-surface-container-lowest">
         <summary class="min-h-11 cursor-pointer break-words bg-secondary-container/25 px-4 py-3 text-sm font-extrabold text-secondary">
             {{ $heading }}
@@ -25,6 +27,44 @@
 
             @if($question->answer_explanation)
                 <p class="whitespace-pre-line break-words leading-relaxed text-on-surface-variant">{{ $question->answer_explanation }}</p>
+            @endif
+
+            @if($hasVideo)
+                <div x-data="{ showVideo: false }" class="space-y-3">
+                    <button
+                        type="button"
+                        x-on:click="showVideo = !showVideo"
+                        :aria-expanded="showVideo.toString()"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-primary/30 bg-primary-container/25 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-primary transition-all hover:bg-primary-container/40"
+                    >
+                        <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none" x-text="showVideo ? 'expand_less' : 'play_circle'">play_circle</span>
+                        <span x-text="showVideo ? @js(__('Hide video explanation')) : @js(__('Watch video explanation'))">{{ __('Watch video explanation') }}</span>
+                    </button>
+
+                    <template x-if="showVideo">
+                        <div class="mx-auto aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-xl border-2 border-outline-variant/25 bg-black shadow-md">
+                            @if($videoEmbedUrl)
+                                <iframe
+                                    src="{{ $videoEmbedUrl }}"
+                                    title="{{ __('Video explanation') }}"
+                                    class="h-full w-full"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen
+                                    loading="lazy"
+                                ></iframe>
+                            @else
+                                <video
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                    class="h-full w-full object-contain"
+                                >
+                                    <source src="{{ $question->video_url }}" />
+                                </video>
+                            @endif
+                        </div>
+                    </template>
+                </div>
             @endif
 
             @if($question->more_info_link)

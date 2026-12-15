@@ -144,4 +144,57 @@ class QuizApiTest extends TestCase
             ->assertJsonPath('data.answer_explanation', 'Object.freeze() makes an object shallowly immutable.')
             ->assertJsonPath('data.more_info_link', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze');
     }
+
+    public function test_can_attach_and_filter_question_video_explanations(): void
+    {
+        $first = $this->withToken($this->token)
+            ->postJson('/api/questions', [
+                'question_text' => 'What is a closure in JavaScript?',
+                'categories' => ['JavaScript'],
+                'options' => [
+                    ['text' => 'A function bundled with its lexical scope', 'correct' => true],
+                    ['text' => 'A syntax error', 'correct' => false],
+                ],
+            ])
+            ->assertCreated();
+
+        $second = $this->withToken($this->token)
+            ->postJson('/api/questions', [
+                'question_text' => 'What is hoisting in JavaScript?',
+                'categories' => ['JavaScript'],
+                'options' => [
+                    ['text' => 'Moving declarations to the top of scope during compilation', 'correct' => true],
+                    ['text' => 'Deleting unused variables', 'correct' => false],
+                ],
+            ])
+            ->assertCreated();
+
+        $firstId = $first->json('data.id');
+        $secondId = $second->json('data.id');
+
+        $this->withToken($this->token)
+            ->patchJson("/api/questions/{$firstId}", [
+                'video_url' => 'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.video_url', 'https://www.youtube.com/shorts/dQw4w9WgXcQ')
+            ->assertJsonPath('data.video_status', 'published');
+
+        $this->withToken($this->token)
+            ->getJson('/api/questions?without_video=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $secondId);
+
+        $this->withToken($this->token)
+            ->getJson('/api/questions?has_video=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $firstId);
+
+        $question = \App\Models\Question::findOrFail($firstId);
+        $this->assertTrue($question->hasVideo());
+        $this->assertSame('dQw4w9WgXcQ', $question->youtubeVideoId());
+        $this->assertSame('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', $question->videoEmbedUrl());
+    }
 }

@@ -11,6 +11,7 @@
         $wire.code_snippet = '';
         $wire.answer_explanation = '';
         $wire.more_info_link = '';
+        $wire.video_url = '';
         $wire.type = '{{ \App\Enums\QuestionType::UniqueAnswer->value }}';
         $wire.version = '';
         $wire.category_ids = [];
@@ -23,6 +24,7 @@
         $wire.code_snippet = question.code_snippet;
         $wire.answer_explanation = question.answer_explanation;
         $wire.more_info_link = question.more_info_link;
+        $wire.video_url = question.video_url ?? '';
         $wire.type = question.type;
         $wire.version = question.version ?? '';
         $wire.category_ids = question.categories ? question.categories.map(c => c.id) : [];
@@ -297,6 +299,12 @@
                                 <x-input-label for="more_info_link" value="More Info Link (Optional)" />
                                 <x-text-input wire:model="more_info_link" id="more_info_link" type="url" class="mt-1 block w-full" placeholder="https://" />
                                 <x-input-error :messages="$errors->get('more_info_link')" class="mt-2" />
+                            </div>
+
+                            <div>
+                                <x-input-label for="video_url" value="Video Explanation URL (YouTube Short or MP4, Optional)" />
+                                <x-text-input wire:model="video_url" id="video_url" type="url" class="mt-1 block w-full" placeholder="https://youtube.com/shorts/... or https://.../video.mp4" />
+                                <x-input-error :messages="$errors->get('video_url')" class="mt-2" />
                             </div>
                         </div>
 

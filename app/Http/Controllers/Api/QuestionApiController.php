@@ -13,6 +13,7 @@ use Illuminate\Validation\Rule;
 class QuestionApiController extends Controller
 {
     private const ALLOWED_TYPES = ['single-line', 'multi-line', 'unique-answer', 'multi-answer'];
+    private const ALLOWED_VIDEO_STATUSES = ['pending', 'ready', 'published'];
 
     public function index(Request $request): JsonResponse
     {
@@ -36,6 +37,17 @@ class QuestionApiController extends Controller
             })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('question_text', 'like', '%' . trim((string) $request->query('search')) . '%');
+            })
+            ->when($request->boolean('without_video'), function ($query) {
+                $query->where(function ($q) {
+                    $q->whereNull('video_url')->orWhere('video_url', '');
+                });
+            })
+            ->when($request->boolean('has_video'), function ($query) {
+                $query->whereNotNull('video_url')->where('video_url', '!=', '');
+            })
+            ->when($request->filled('video_status'), function ($query) use ($request) {
+                $query->where('video_status', trim((string) $request->query('video_status')));
             })
             ->latest('id')
             ->paginate($perPage);
@@ -72,6 +84,8 @@ class QuestionApiController extends Controller
             'questions.*.code_snippet' => ['nullable', 'string'],
             'questions.*.answer_explanation' => ['nullable', 'string'],
             'questions.*.more_info_link' => ['nullable', 'url'],
+            'questions.*.video_url' => ['nullable', 'url', 'max:2048'],
+            'questions.*.video_status' => ['nullable', 'string', Rule::in(self::ALLOWED_VIDEO_STATUSES)],
             'questions.*.categories' => ['required', 'array', 'min:1'],
             'questions.*.categories.*' => ['required'],
             'questions.*.options' => ['required', 'array', 'min:1', 'max:6'],
@@ -113,6 +127,8 @@ class QuestionApiController extends Controller
             'code_snippet' => ['sometimes', 'nullable', 'string'],
             'answer_explanation' => ['sometimes', 'nullable', 'string'],
             'more_info_link' => ['sometimes', 'nullable', 'url'],
+            'video_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
+            'video_status' => ['sometimes', 'nullable', 'string', Rule::in(self::ALLOWED_VIDEO_STATUSES)],
         ]);
 
         if (array_key_exists('question_text', $validated)) {
@@ -123,6 +139,16 @@ class QuestionApiController extends Controller
             $validated['version'] = isset($validated['version']) && trim((string) $validated['version']) !== ''
                 ? trim((string) $validated['version'])
                 : null;
+        }
+
+        if (array_key_exists('video_url', $validated)) {
+            $validated['video_url'] = isset($validated['video_url']) && trim((string) $validated['video_url']) !== ''
+                ? trim((string) $validated['video_url'])
+                : null;
+
+            if ($validated['video_url'] !== null && ! array_key_exists('video_status', $validated)) {
+                $validated['video_status'] = 'published';
+            }
         }
 
         $question->update($validated);
@@ -141,6 +167,8 @@ class QuestionApiController extends Controller
             'code_snippet' => ['nullable', 'string'],
             'answer_explanation' => ['nullable', 'string'],
             'more_info_link' => ['nullable', 'url'],
+            'video_url' => ['nullable', 'url', 'max:2048'],
+            'video_status' => ['nullable', 'string', Rule::in(self::ALLOWED_VIDEO_STATUSES)],
             'categories' => ['required', 'array', 'min:1'],
             'categories.*' => ['required'],
             'options' => ['required', 'array', 'min:1', 'max:6'],
@@ -160,6 +188,12 @@ class QuestionApiController extends Controller
             'code_snippet' => $data['code_snippet'] ?? null,
             'answer_explanation' => $data['answer_explanation'] ?? null,
             'more_info_link' => $data['more_info_link'] ?? null,
+            'video_url' => isset($data['video_url']) && trim((string) $data['video_url']) !== ''
+                ? trim((string) $data['video_url'])
+                : null,
+            'video_status' => $data['video_status'] ?? (
+                isset($data['video_url']) && trim((string) $data['video_url']) !== '' ? 'published' : null
+            ),
         ]);
 
         $categoryIds = [];

@@ -87,7 +87,7 @@ class TakeTestProgressTest extends TestCase
         $this->assertEquals(2, Answer::where('test_id', $test->id)->count());
     }
 
-    public function test_user_only_gets_one_test_attempt_per_quiz(): void
+    public function test_user_can_retake_completed_quiz_and_best_score_is_displayed(): void
     {
         $user = User::factory()->create();
         $quiz = Quiz::factory()->create(['user_id' => $user->id]);
@@ -95,7 +95,7 @@ class TakeTestProgressTest extends TestCase
         Option::factory()->create(['question_id' => $q1->id, 'correct' => true]);
         $quiz->questions()->attach($q1->id);
 
-        // First click creates 1 test
+        // First start creates 1 in-progress test
         Volt::actingAs($user)
             ->test('take-quiz-button', ['quizId' => $quiz->id, 'questionsCount' => 1])
             ->call('start')
@@ -104,13 +104,55 @@ class TakeTestProgressTest extends TestCase
         $this->assertEquals(1, Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->count());
         $firstTest = Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->first();
 
-        // Second start call does NOT create a second test; redirects to the existing one
+        // While still in_progress, calling start again resumes the same attempt
         Volt::actingAs($user)
             ->test('take-quiz-button', ['quizId' => $quiz->id, 'questionsCount' => 1])
             ->call('start')
             ->assertRedirect(route('test.show', ['test' => $firstTest->id], absolute: false));
 
         $this->assertEquals(1, Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->count());
+
+        // Complete first attempt with 60%
+        $firstTest->update(['status' => 'completed', 'result' => 60, 'time_spent' => 90, 'completed_at' => now()]);
+
+        // Retaking after completion creates a second fresh attempt
+        Volt::actingAs($user)
+            ->test('take-quiz-button', ['quizId' => $quiz->id, 'questionsCount' => 1])
+            ->assertSee('Retake Quiz')
+            ->assertSee('60%')
+            ->call('start')
+            ->assertRedirect();
+
+        $this->assertEquals(2, Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->count());
+        $secondTest = Test::where('user_id', $user->id)->where('quiz_id', $quiz->id)->latest('id')->first();
+        $this->assertNotEquals($firstTest->id, $secondTest->id);
+
+        // Complete second attempt with 100%, then a third with 40%
+        $secondTest->update(['status' => 'completed', 'result' => 100, 'time_spent' => 70, 'completed_at' => now()]);
+        Test::create([
+            'user_id' => $user->id,
+            'quiz_id' => $quiz->id,
+            'status' => 'completed',
+            'result' => 40,
+            'time_spent' => 50,
+            'completed_at' => now(),
+        ]);
+
+        // Dashboard button displays the BEST score (100%) and links View Best Result to $secondTest
+        Volt::actingAs($user)
+            ->test('take-quiz-button', ['quizId' => $quiz->id, 'questionsCount' => 1])
+            ->assertSet('bestResult', 100)
+            ->assertSet('bestTestId', $secondTest->id)
+            ->assertSet('completedAttempts', 3)
+            ->assertSee('100%')
+            ->assertSee('Retake Quiz')
+            ->assertSee('View Best Result');
+
+        // Leaderboard ranks user by their BEST score (100%), not the average of all attempts (66.7%)
+        Livewire::actingAs($user)
+            ->test(\App\Livewire\Leaderboard::class)
+            ->set('quiz_id', $quiz->id)
+            ->assertSee('100');
     }
 
     public function test_practice_reveals_explanations_without_using_the_official_attempt(): void

@@ -16,6 +16,11 @@
                         <div class="bg-primary-container/25 rounded-2xl p-5 border-2 border-primary/25">
                             <p class="text-xs font-extrabold uppercase tracking-wider text-primary">Your Score</p>
                             <p class="text-4xl sm:text-5xl font-black text-primary mt-2 tabular-nums">{{ $score }}%</p>
+                            @if($bestScore !== null && $bestScore > $score)
+                                <p class="mt-2 text-xs font-extrabold text-primary/80">
+                                    {{ __('Best score') }}: {{ $bestScore }}%
+                                </p>
+                            @endif
                         </div>
                         <div class="bg-secondary-container/25 rounded-2xl p-5 border-2 border-secondary/25">
                             <p class="text-xs font-extrabold uppercase tracking-wider text-secondary">Time Taken</p>
@@ -24,11 +29,22 @@
                     </div>
                 @endunless
 
-                <a href="{{ route('dashboard') }}" wire:navigate
-                    class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-on-primary rounded-full font-bold text-sm tactile-button-primary transition-all">
-                    <span>Back to Dashboard</span>
-                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
-                </a>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    @unless($isPractice)
+                        <button type="button" wire:click="retake" wire:loading.attr="disabled" wire:target="retake"
+                            class="inline-flex items-center gap-2 px-7 py-3.5 bg-secondary text-white rounded-full font-bold text-sm shadow-[0_4px_0_0_#003852] hover:bg-secondary-dim transition-all disabled:opacity-70">
+                            <span class="material-symbols-outlined text-lg">replay</span>
+                            <span wire:loading.remove wire:target="retake">{{ __('Retake Quiz') }}</span>
+                            <span wire:loading wire:target="retake">{{ __('Starting...') }}</span>
+                        </button>
+                    @endunless
+
+                    <a href="{{ route('dashboard') }}" wire:navigate
+                        class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-on-primary rounded-full font-bold text-sm tactile-button-primary transition-all">
+                        <span>Back to Dashboard</span>
+                        <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                    </a>
+                </div>
             </div>
             @unless($isPractice)
                 <section class="mt-6 space-y-3" aria-labelledby="answer-review">

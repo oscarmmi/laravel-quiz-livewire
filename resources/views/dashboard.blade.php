@@ -23,7 +23,7 @@
             </button>
         </section>
 
-        <x-modal name="custom-test-creator" focusable>
+        <x-modal name="custom-test-creator" maxWidth="lg" focusable>
             <div class="flex items-center justify-between gap-2 border-b border-teal-100 bg-teal-50 px-4 py-2 sm:px-6">
                 <h2 class="font-display text-lg font-extrabold text-teal-950">{{ __('Create Custom Test') }}</h2>
                 <button type="button" aria-label="{{ __('Close') }}" x-on:click="$dispatch('close')"
@@ -86,6 +86,7 @@
                             :quiz-id="$quiz->id"
                             :questions-count="$quiz->questions_count"
                             :existing-test="$quiz->tests->first()"
+                            :user-tests="$quiz->tests"
                             :key="'take-quiz-'.$quiz->id"
                         />
                     </article>

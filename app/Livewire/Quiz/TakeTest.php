@@ -24,6 +24,7 @@ class TakeTest extends Component
     #[Locked]
     public bool $isSubmitted = false;
     public int $score = 0;
+    public ?int $bestScore = null;
 
     public function mount(?Test $test = null, ?Quiz $quiz = null): void
     {
@@ -43,6 +44,7 @@ class TakeTest extends Component
         $this->isSubmitted = $test->isCompleted();
         $this->score = (int) $test->result;
         $this->timeSpent = max((int) ($test->time_spent ?? 0), 0);
+        $this->refreshBestScore();
 
         $maxStep = max($this->quiz->questions->count() - 1, 0);
         $this->currentStep = min(max((int) $test->current_step, 0), $maxStep);
@@ -206,6 +208,53 @@ class TakeTest extends Component
 
         $this->score = $percentageScore;
         $this->isSubmitted = true;
+        $this->refreshBestScore();
+    }
+
+    public function retake(): void
+    {
+        $quizId = $this->quiz->id;
+
+        $test = \Illuminate\Support\Facades\DB::transaction(function () use ($quizId) {
+            Quiz::availableFor()->has('questions')->lockForUpdate()->findOrFail($quizId);
+
+            $inProgress = Test::query()
+                ->where('user_id', auth()->id())
+                ->where('quiz_id', $quizId)
+                ->where('status', 'in_progress')
+                ->latest('id')
+                ->first();
+
+            if ($inProgress) {
+                return $inProgress;
+            }
+
+            return Test::create([
+                'user_id' => auth()->id(),
+                'quiz_id' => $quizId,
+                'status' => 'in_progress',
+                'current_step' => 0,
+                'result' => 0,
+                'ip_address' => request()->ip(),
+            ]);
+        });
+
+        $this->redirect(route('test.show', ['test' => $test->id], absolute: false), navigate: true);
+    }
+
+    private function refreshBestScore(): void
+    {
+        if ($this->test === null) {
+            return;
+        }
+
+        $max = Test::query()
+            ->where('user_id', auth()->id())
+            ->where('quiz_id', $this->quiz->id)
+            ->where('status', 'completed')
+            ->max('result');
+
+        $this->bestScore = $max !== null ? (int) $max : null;
     }
 
     public function getFormattedTimeSpentProperty(): string

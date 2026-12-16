@@ -86,29 +86,65 @@ new class extends Component {
             <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">arrow_forward</span>
         </button>
 
-        <x-modal name="confirm-quiz-creation-{{ $quizId }}" focusable>
-            <div class="p-4 sm:p-6">
-                <h2 class="font-display text-lg font-extrabold text-on-surface">
-                    {{ __('Choose a quiz mode') }}
-                </h2>
-
-                <div class="mt-4 grid gap-3">
-                    <a href="{{ route('quiz.practice', ['quiz' => $quizId]) }}" wire:navigate
-                        class="block rounded-xl border-2 border-sky-200 bg-sky-50 p-3 text-left text-sky-950 hover:border-sky-400">
-                        <span class="block font-extrabold">{{ __('Practice with explanations') }}</span>
-                        <span class="mt-1 block text-sm">{{ __('See the answers as you go. Practice is unranked and can be repeated.') }}</span>
-                    </a>
-
-                    <button type="button" wire:click="start" wire:loading.attr="disabled" wire:target="start"
-                        class="rounded-xl border-2 border-emerald-700 bg-emerald-700 p-3 text-left text-white hover:bg-emerald-800 disabled:opacity-70">
-                        <span wire:loading.remove wire:target="start" class="block font-extrabold">{{ __('Start official test') }}</span>
-                        <span wire:loading wire:target="start" class="block font-extrabold">{{ __('Starting...') }}</span>
-                        <span class="mt-1 block text-sm">{{ __('One ranked attempt. Answers are revealed after you submit.') }}</span>
+        <x-modal name="confirm-quiz-creation-{{ $quizId }}" maxWidth="lg" focusable>
+            <div class="p-6 sm:p-8">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 class="font-display text-xl font-extrabold tracking-tight text-on-surface">
+                            {{ __('Choose a quiz mode') }}
+                        </h2>
+                        <p class="mt-1 text-sm text-on-surface-variant">
+                            {{ __('Pick how you want to take this quiz.') }}
+                        </p>
+                    </div>
+                    <button type="button" x-on:click="$dispatch('close')" aria-label="{{ __('Close') }}"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface">
+                        <span aria-hidden="true" class="material-symbols-outlined text-xl leading-none">close</span>
                     </button>
                 </div>
 
-                <div class="mt-4 flex justify-end">
-                    <x-secondary-button type="button" x-on:click="$dispatch('close')">{{ __('Cancel') }}</x-secondary-button>
+                <div class="mt-6 grid gap-3.5">
+                    <a href="{{ route('quiz.practice', ['quiz' => $quizId]) }}" wire:navigate
+                        class="group flex items-start gap-4 rounded border-2 border-secondary/25 bg-secondary-container/20 px-5 py-4 text-left transition-all hover:border-secondary hover:bg-secondary-container/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                        <span aria-hidden="true" class="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
+                            <span class="material-symbols-outlined text-xl leading-none">menu_book</span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-display text-base font-extrabold text-on-secondary-fixed">
+                                {{ __('Practice with explanations') }}
+                            </span>
+                            <span class="mt-1 block text-sm leading-relaxed text-on-secondary-container">
+                                {{ __('See the answers and video explanations as you go. Unranked and repeatable.') }}
+                            </span>
+                        </span>
+                        <span aria-hidden="true" class="material-symbols-outlined mt-2 shrink-0 text-xl text-secondary transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+                    </a>
+
+                    <button type="button" wire:click="start" wire:loading.attr="disabled" wire:target="start"
+                        class="group flex w-full items-start gap-4 rounded border-2 border-primary-dim bg-primary px-5 py-4 text-left text-white shadow-[0_3px_0_0_#1a4700] transition-all hover:bg-primary-dim active:translate-y-0.5 disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                        <span aria-hidden="true" class="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-primary-container">
+                            <span class="material-symbols-outlined text-xl leading-none">emoji_events</span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span wire:loading.remove wire:target="start" class="block font-display text-base font-extrabold text-white">
+                                {{ __('Start official test') }}
+                            </span>
+                            <span wire:loading wire:target="start" class="block font-display text-base font-extrabold text-white">
+                                {{ __('Starting...') }}
+                            </span>
+                            <span class="mt-1 block text-sm leading-relaxed text-on-primary">
+                                {{ __('One ranked attempt. Answers are revealed after you submit.') }}
+                            </span>
+                        </span>
+                        <span aria-hidden="true" class="material-symbols-outlined mt-2 shrink-0 text-xl text-primary-container transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 flex justify-end border-t border-outline-variant/25 pt-4">
+                    <button type="button" x-on:click="$dispatch('close')"
+                        class="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-outline-variant/40 bg-surface-container-low px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface">
+                        {{ __('Cancel') }}
+                    </button>
                 </div>
             </div>
         </x-modal>

@@ -2,6 +2,7 @@
 
 use App\Models\Quiz;
 use App\Models\Test;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
@@ -10,27 +11,59 @@ new class extends Component {
     #[Locked]
     public int $quizId;
     public int $questionsCount = 0;
-    public ?int $existingTestId = null;
-    public ?string $existingStatus = null;
-    public int $existingStep = 0;
-    public int $existingResult = 0;
+    public ?int $inProgressTestId = null;
+    public int $inProgressStep = 0;
+    public ?int $bestTestId = null;
+    public ?int $bestResult = null;
+    public int $completedAttempts = 0;
 
-    public function mount(int $quizId, int $questionsCount = 0, ?Test $existingTest = null): void
-    {
+    public function mount(
+        int $quizId,
+        int $questionsCount = 0,
+        ?Test $existingTest = null,
+        ?Collection $userTests = null,
+    ): void {
         $this->quizId = $quizId;
         $this->questionsCount = $questionsCount;
 
-        $test = $existingTest ?? Test::query()
+        $tests = $userTests ?? Test::query()
             ->where('user_id', auth()->id())
             ->where('quiz_id', $quizId)
             ->latest('id')
-            ->first();
+            ->get();
 
-        if ($test) {
-            $this->existingTestId = $test->id;
-            $this->existingStatus = $test->status;
-            $this->existingStep = (int) $test->current_step;
-            $this->existingResult = (int) $test->result;
+        if ($tests->isEmpty() && $existingTest) {
+            $tests = collect([$existingTest]);
+        }
+
+        $inProgress = $tests->first(fn (Test $t) => ! $t->isCompleted());
+        if ($inProgress) {
+            $this->inProgressTestId = $inProgress->id;
+            $this->inProgressStep = (int) $inProgress->current_step;
+        }
+
+        $completed = $tests->filter(fn (Test $t) => $t->isCompleted());
+        $this->completedAttempts = $completed->count();
+
+        if ($completed->isNotEmpty()) {
+            $best = $completed
+                ->sort(function (Test $a, Test $b) {
+                    $resultDiff = (int) $b->result <=> (int) $a->result;
+                    if ($resultDiff !== 0) {
+                        return $resultDiff;
+                    }
+
+                    $timeDiff = (int) ($a->time_spent ?? PHP_INT_MAX) <=> (int) ($b->time_spent ?? PHP_INT_MAX);
+                    if ($timeDiff !== 0) {
+                        return $timeDiff;
+                    }
+
+                    return $b->id <=> $a->id;
+                })
+                ->first();
+
+            $this->bestTestId = $best->id;
+            $this->bestResult = (int) $best->result;
         }
     }
 
@@ -39,15 +72,25 @@ new class extends Component {
         $test = DB::transaction(function () {
             Quiz::availableFor()->has('questions')->lockForUpdate()->findOrFail($this->quizId);
 
-            return Test::query()->latest('id')->firstOrCreate(
-                ['user_id' => auth()->id(), 'quiz_id' => $this->quizId],
-                [
-                    'status' => 'in_progress',
-                    'current_step' => 0,
-                    'result' => 0,
-                    'ip_address' => request()->ip(),
-                ]
-            );
+            $inProgress = Test::query()
+                ->where('user_id', auth()->id())
+                ->where('quiz_id', $this->quizId)
+                ->where('status', 'in_progress')
+                ->latest('id')
+                ->first();
+
+            if ($inProgress) {
+                return $inProgress;
+            }
+
+            return Test::create([
+                'user_id' => auth()->id(),
+                'quiz_id' => $this->quizId,
+                'status' => 'in_progress',
+                'current_step' => 0,
+                'result' => 0,
+                'ip_address' => request()->ip(),
+            ]);
         });
 
         $this->dispatch('close');
@@ -58,25 +101,45 @@ new class extends Component {
 <div class="mt-auto space-y-2.5">
     @php($actionClass = 'flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-b-4 px-3 py-2 text-center text-sm font-extrabold motion-safe:transition active:translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2')
 
-    @if($existingStatus === 'completed' && $existingTestId)
+    @if($bestResult !== null)
         <p class="flex items-center gap-1.5 text-sm font-bold text-emerald-800">
-            <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">check_circle</span>
-            {{ __('Completed') }} ? {{ $existingResult }}%
+            <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">emoji_events</span>
+            <span>
+                {{ __('Best score') }}: {{ $bestResult }}%
+                @if($completedAttempts > 1)
+                    <span class="font-semibold text-emerald-700/80">({{ trans_choice(':count attempt|:count attempts', $completedAttempts) }})</span>
+                @endif
+            </span>
         </p>
-        <a href="{{ route('test.show', ['test' => $existingTestId]) }}" wire:navigate
-            class="{{ $actionClass }} border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100">
-            {{ __('View Result') }}
-            <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">arrow_forward</span>
-        </a>
-    @elseif($existingStatus === 'in_progress' && $existingTestId)
-        @php($currentQuestion = min($existingStep + 1, max($questionsCount, 1)))
+    @endif
+
+    @if($inProgressTestId)
+        @php($currentQuestion = min($inProgressStep + 1, max($questionsCount, 1)))
         <p class="flex items-center gap-1.5 text-sm font-bold text-sky-900">
             <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">schedule</span>
             {{ __('Question :current of :total', ['current' => $currentQuestion, 'total' => max($questionsCount, 1)]) }}
         </p>
-        <a href="{{ route('test.show', ['test' => $existingTestId]) }}" wire:navigate
+        <a href="{{ route('test.show', ['test' => $inProgressTestId]) }}" wire:navigate
             class="{{ $actionClass }} border-sky-800 bg-sky-700 text-white hover:bg-sky-800">
             {{ __('Continue Quiz') }}
+            <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">arrow_forward</span>
+        </a>
+        @if($bestTestId)
+            <a href="{{ route('test.show', ['test' => $bestTestId]) }}" wire:navigate
+                class="{{ $actionClass }} border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100">
+                {{ __('View Best Result') }}
+            </a>
+        @endif
+    @elseif($bestTestId)
+        <button type="button" wire:click="start" wire:loading.attr="disabled" wire:target="start"
+            class="{{ $actionClass }} border-emerald-800 bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-70">
+            <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">replay</span>
+            <span wire:loading.remove wire:target="start">{{ __('Retake Quiz') }}</span>
+            <span wire:loading wire:target="start">{{ __('Starting...') }}</span>
+        </button>
+        <a href="{{ route('test.show', ['test' => $bestTestId]) }}" wire:navigate
+            class="{{ $actionClass }} border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100">
+            {{ __('View Best Result') }}
             <span aria-hidden="true" class="material-symbols-outlined text-lg leading-none">arrow_forward</span>
         </a>
     @else
@@ -133,7 +196,7 @@ new class extends Component {
                                 {{ __('Starting...') }}
                             </span>
                             <span class="mt-1 block text-sm leading-relaxed text-on-primary">
-                                {{ __('One ranked attempt. Answers are revealed after you submit.') }}
+                                {{ __('Ranked attempt. You can retake anytime and your best score is saved.') }}
                             </span>
                         </span>
                         <span aria-hidden="true" class="material-symbols-outlined mt-2 shrink-0 text-xl text-primary-container transition-transform group-hover:translate-x-0.5">arrow_forward</span>
@@ -150,7 +213,7 @@ new class extends Component {
         </x-modal>
     @endif
 
-    @if($existingTestId)
+    @if($inProgressTestId || $bestTestId)
         <a href="{{ route('quiz.practice', ['quiz' => $quizId]) }}" wire:navigate
             class="{{ $actionClass }} border-sky-200 bg-sky-50 text-sky-950 hover:bg-sky-100">
             {{ __('Practice with explanations') }}
